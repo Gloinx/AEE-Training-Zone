@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Simulacros Acción Exterior</title>
-<meta name="claude:search" content="Web de entrenamiento para el examen tipo test de los concursos de méritos de Acción Educativa en el Exterior (personal docente y asesorías técnicas). Permite hacer simulacros cronometrados y prácticas por norma con preguntas oficiales de convocatorias anteriores, y consulta estadísticas de normativa, resumen de las convocatorias y enlaces a la normativa. Aspecto de hoja de examen azul grisáceo.">
+<meta name="claude:search" content="Web de entrenamiento para el examen tipo test de los concursos de méritos de Acción Educativa en el Exterior (personal docente y asesorías técnicas). Permite hacer simulacros cronometrados y prácticas por norma con preguntas oficiales de convocatorias anteriores, y consulta estadísticas de normativa, resumen de las convocatorias, enlaces a la normativa y un listado de puestos y plazas en el exterior con previsión de cuándo vuelven al concurso. Aspecto de hoja de examen azul grisáceo.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
 <style>
@@ -90,6 +90,18 @@ textarea{width:100%;min-height:90px;border:1px solid var(--line-strong);backgrou
 .qhead{display:flex;gap:10px;align-items:baseline;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
 .qnum{font-family:var(--f-mono);font-weight:500}
 .tag{display:inline-block;font-size:.76rem;border:1px solid var(--line-strong);border-radius:4px;padding:2px 7px;color:var(--muted);max-width:100%;overflow-wrap:anywhere}
+.bk-it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;padding:9px 0;border-top:1px solid var(--line);align-items:start}
+.bk-it:first-of-type{border-top:0}
+.bk-in{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bk-in label{font-size:.78rem;color:var(--muted)}
+.bk-in input[type=number]{width:84px}
+.bk-sum{position:sticky;top:0;z-index:3;background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;padding:12px 14px;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.rs-nav{display:flex;flex-wrap:wrap;gap:6px}
+.rs-nav button{border:1px solid var(--line-strong);background:var(--surface);border-radius:999px;padding:5px 12px;cursor:pointer;font-weight:500;color:var(--ink)}
+ol.steps{padding-left:1.3em;display:flex;flex-direction:column;gap:6px}
+.chipy{display:inline-block;border:1px solid var(--line-strong);border-radius:4px;padding:1px 6px;font-size:.74rem;margin:0 3px 3px 0;white-space:nowrap;font-family:var(--f-mono)}
+.chipy.d{border-color:var(--ko);color:var(--ko)} .chipy.v{border-color:var(--ok);color:var(--ok)}
+details.pz{border-top:1px solid var(--line);padding:8px 0} details.pz summary{cursor:pointer;font-weight:600}
 .tag.norma{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
 .stem{font-size:1.02rem;line-height:1.55;margin-bottom:14px}
 .opts{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
@@ -164,8 +176,6 @@ input[type=search],input[type=file]{border:1px solid var(--line-strong);backgrou
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 
-</head>
-<body>
 <header class="top"><div class="bar">
   <div class="brand"><b>Simulacros Acción Exterior</b><span class="small muted" id="subtitle">Cargando banco de preguntas…</span></div>
   <nav class="tabs" id="tabs" aria-label="Secciones"></nav>
@@ -184,7 +194,7 @@ const DEFAULTS = {
   asesores: { n: 50, min: 60 },
   ambos: { n: 40, min: 60 }
 };
-let BANK = [], BY = {}, EXAMS = [], STATS = null, INFO = null;
+let BANK = [], BY = {}, EXAMS = [], STATS = null, INFO = null, PUESTOS = null;
 let S = { perfil: "docentes", hist: [], stats: {}, cfg: { pen: 0.2 } };
 let view = "inicio", run = null, timerId = null, simCfg = null, praCfg = null;
 
@@ -204,6 +214,7 @@ async function init() {
     return;
   }
   try { const [a, b] = await Promise.all([fetch("stats.json"), fetch("info.json")]); STATS = await a.json(); INFO = await b.json(); } catch (e) { STATS = null; INFO = null; }
+  try { PUESTOS = await (await fetch("puestos.json")).json(); } catch (e) { PUESTOS = null; }
   BANK.forEach(q => BY[q.id] = q);
   const seen = {};
   BANK.forEach(q => { (seen[q.exam] = seen[q.exam] || { id: q.exam, perfil: q.perfil, conv: q.conv, year: q.year, main: 0, res: 0 })[q.sec === "main" ? "main" : "res"]++; });
@@ -610,17 +621,7 @@ function vConvocatorias() {
     <div class="seg" role="group" aria-label="Vista">${[["resumen", "Resumen para candidatos"], ["cuatro", "Las cuatro convocatorias"], ["comp", "Comparativa y perspectiva"]].map(([k, l]) => `<button data-ctab="${k}" aria-pressed="${convTab === k}">${l}</button>`).join("")}</div></div></section>`;
   let body = "";
   if (convTab === "resumen") {
-    body = `
-    <section class="panel stack"><h2>Quién puede participar</h2><p>${esc(R.quien)}</p>
-      <h3>Requisitos principales</h3><ul class="clean">${R.req.map(x => `<li>${esc(x)}</li>`).join("")}</ul></section>
-    <section class="panel stack"><h2>Fases y puntuaciones</h2>
-      <dl class="kv">${R.fases.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl></section>
-    <section class="panel stack"><h2>Baremo de la fase general (máximo 10)</h2>
-      ${R.baremo.map(([a, v]) => `<div class="barline"><span>${esc(a)}</span><div class="meter" role="img" aria-label="${v} puntos"><i style="width:${v / 3 * 100}%"></i></div><span class="mono">${String(v.toFixed(2)).replace(".", ",")}</span></div>`).join("")}
-      <p class="small muted">Dentro de la formación, la acción educativa en el exterior puntúa hasta 0,80 y las TIC hasta 1,00. Los programas y proyectos puntúan hasta 2,00 (0,10 por año).</p></section>
-    <section class="panel stack"><h2>Qué se pregunta en la fase específica</h2><ul class="clean">${R.contenidos.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
-      <p class="small muted">Para preparar este bloque, usa <a href="#" data-gox="estadisticas">Estadísticas</a> (qué normas pesan más) y <a href="#" data-gox="practica">Práctica por norma</a>.</p></section>
-    <p class="note">${esc(R.aviso)}</p>`;
+    body = resumenHtml(convPerfil);
   } else if (convTab === "cuatro") {
     body = `<section class="stack">${list.map(c => `
     <article class="cv-card ${c.tag === "Actual" ? "actual" : ""}">
@@ -660,9 +661,127 @@ document.addEventListener("click", e => {
   if (sc) { e.preventDefault(); S.perfil = sc.dataset.stconv.startsWith("Docentes") ? "docentes" : "asesores"; simCfg = null; praCfg = null; save(); go("estadisticas"); }
 });
 
+/* ---------- resumen para candidatos ---------- */
+const BAR_KEY = "simulacros-baremo-v1";
+let BAR = {}; try { BAR = JSON.parse(localStorage.getItem(BAR_KEY) || "{}"); } catch (e) { BAR = {}; }
+const barSave = () => { try { localStorage.setItem(BAR_KEY, JSON.stringify(BAR)); } catch (e) {} };
+const f2 = x => (Math.round(x * 100) / 100).toFixed(2).replace(".", ",");
+function barCalc(pf) {
+  const R = INFO.resumen2[pf], V = BAR[pf] || {}; let tot = 0; const out = { aps: [], it: {} };
+  R.baremo.forEach(ap => {
+    let sa = 0; const subs = [];
+    ap.subs.forEach(sb => {
+      let ss = 0;
+      sb.items.forEach(it => {
+        const v = V[it.k]; let p = 0;
+        if (it.m === "fix") p = v ? it.p : 0;
+        else if (it.m === "unit") p = (Number(v) || 0) * it.p;
+        else { const a = (v && Number(v[0])) || 0, b = (v && Number(v[1])) || 0; p = (Math.floor(a / 8) + Math.floor(b / 12)) * 0.1; if (it.n) p = Math.min(p, it.n); }
+        out.it[it.k] = p; ss += p;
+      });
+      if (sb.max != null) ss = Math.min(ss, sb.max);
+      subs.push(ss); sa += ss;
+    });
+    sa = Math.min(sa, ap.max); out.aps.push({ pts: sa, subs }); tot += sa;
+  });
+  out.total = Math.min(tot, 10); return out;
+}
+function barRefresh(pf) {
+  const R = INFO.resumen2[pf], c = barCalc(pf), set = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+  set("bt-total", f2(c.total));
+  R.baremo.forEach((ap, i) => {
+    set("bt-ap-" + i, `${f2(c.aps[i].pts)} / ${f2(ap.max)}`);
+    const m = document.getElementById("bm-" + i); if (m) m.style.width = (c.aps[i].pts / ap.max * 100) + "%";
+    ap.subs.forEach((sb, j) => { if (sb.max != null) set(`bt-sub-${i}-${j}`, `${f2(c.aps[i].subs[j])} / ${f2(sb.max)}`); sb.items.forEach(it => set("bt-it-" + it.k, f2(c.it[it.k]))); });
+  });
+  const mt = document.getElementById("bm-total"); if (mt) mt.style.width = (c.total / 10 * 100) + "%";
+}
+function barHtml(pf) {
+  const R = INFO.resumen2[pf], V = BAR[pf] || {}, c = barCalc(pf);
+  const item = it => {
+    const v = V[it.k];
+    let ctl;
+    if (it.m === "fix") ctl = `<label class="chk"><input type="checkbox" data-bk="${esc(it.k)}" ${v ? "checked" : ""}><span><span class="mono">${esc(it.k)}</span> · ${esc(it.t)} <span class="mono muted">(${f2(it.p)})</span></span></label>`;
+    else if (it.m === "unit") ctl = `<div><div><span class="mono">${esc(it.k)}</span> · ${esc(it.t)} <span class="mono muted">(${f2(it.p)} por cada uno)</span></div><div class="bk-in"><label for="bi-${esc(it.k)}">Cuántos (${esc(it.u)})</label><input type="number" min="0" step="1" id="bi-${esc(it.k)}" data-bk="${esc(it.k)}" value="${v ? esc(v) : ""}" placeholder="0"></div></div>`;
+    else ctl = `<div><div><span class="mono">${esc(it.k)}</span> · ${esc(it.t)}</div><div class="bk-in"><label for="bi-${esc(it.k)}-0">Horas de dirección, coordinación o impartición</label><input type="number" min="0" step="1" id="bi-${esc(it.k)}-0" data-bk="${esc(it.k)}" data-bp="0" value="${v && v[0] ? esc(v[0]) : ""}" placeholder="0"><label for="bi-${esc(it.k)}-1">Horas de superación</label><input type="number" min="0" step="1" id="bi-${esc(it.k)}-1" data-bk="${esc(it.k)}" data-bp="1" value="${v && v[1] ? esc(v[1]) : ""}" placeholder="0"></div></div>`;
+    return `<div class="bk-it">${ctl}<div style="text-align:right"><span class="mono" id="bt-it-${esc(it.k)}">${f2(c.it[it.k])}</span><br><span class="small muted">${esc(it.d)}</span></div></div>`;
+  };
+  return `
+  <div class="bk-sum" aria-live="polite"><div class="row" style="justify-content:space-between;align-items:baseline"><b>Tu fase general estimada</b><span class="big-n"><span id="bt-total">${f2(c.total)}</span> <span class="muted" style="font-size:1rem">/ 10</span></span></div>
+    <div class="meter" role="img" aria-label="Puntuación total"><i id="bm-total" style="width:${c.total * 10}%"></i></div>
+    ${R.baremo.map((ap, i) => `<div class="barline"><span>${esc(ap.n)}</span><div class="meter"><i id="bm-${i}" style="width:${c.aps[i].pts / ap.max * 100}%"></i></div><span class="mono" id="bt-ap-${i}">${f2(c.aps[i].pts)} / ${f2(ap.max)}</span></div>`).join("")}</div>
+  ${R.baremo.map((ap, i) => `<div class="stack"><h3>${esc(ap.n)} <span class="mono muted" style="font-weight:400">(máx. ${f2(ap.max)})</span></h3>
+    ${ap.nota ? `<p class="small muted">${esc(ap.nota)}</p>` : ""}
+    ${ap.subs.map((sb, j) => `${sb.n ? `<div class="row" style="justify-content:space-between"><b>${esc(sb.n)}</b><span class="mono small" id="bt-sub-${i}-${j}">${f2(c.aps[i].subs[j])} / ${f2(sb.max)}</span></div>` : ""}${sb.items.map(item).join("")}`).join("")}</div>`).join("")}
+  <div class="row"><button class="btn" id="bk-reset">Borrar mis marcas</button><span class="small muted">Se guardan solo en este navegador. Es una estimación: cada mérito solo puntúa en un apartado, y la Administración contrasta la documentación.</span></div>`;
+}
+function vacantesHtml(pf, R2) {
+  const P = PUESTOS;
+  let h = `<ul class="clean">${R2.destino.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+  if (!P) return h + `<p class="muted">No se ha podido cargar el detalle de plazas (puestos.json).</p>`;
+  const go = `<p class="small muted">El detalle de cada puesto, su historial y cuándo vuelve al concurso está en <a href="#" data-gopu="1">Estadísticas · Puestos y plazas</a>.</p>`;
+  if (pf === "docentes") {
+    const of = P.oferta, tipos = [["Centro", "Centros (titularidad del Estado o mixta)"], ["Sección", "Secciones españolas en centros extranjeros"], ["Escuela Europea", "Escuelas Europeas"], ["ALCE", "Agrupaciones y aulas de lengua y cultura españolas"]];
+    const cnt = (t, g) => of.filter(o => o.t === t && (!g || o.g === g)).reduce((a, o) => a + o.n, 0);
+    const tot = of.reduce((a, o) => a + o.n, 0);
+    h += `<h3>Plazas de la convocatoria 2026-27 por tipo</h3><div class="tw"><table><thead><tr><th class="nm">Tipo de plaza</th><th>Secundaria y EOI</th><th>Maestros</th><th>Total</th></tr></thead><tbody>
+      ${tipos.map(([t, l]) => `<tr><td class="nm">${l}</td><td class="mono">${cnt(t, "S")}</td><td class="mono">${cnt(t, "M")}</td><td class="mono">${cnt(t)}</td></tr>`).join("")}
+      <tr><td class="nm"><b>Total</b></td><td class="mono"><b>${cnt("", "S") || of.filter(o => o.g === "S").reduce((a, o) => a + o.n, 0)}</b></td><td class="mono"><b>${of.filter(o => o.g === "M").reduce((a, o) => a + o.n, 0)}</b></td><td class="mono"><b>${tot}</b></td></tr></tbody></table></div>
+      <h3>Destinos</h3><p class="small muted">Plazas por país, con la institución, la especialidad y el idioma exigido. Las ALCE no indican localidad en el anexo.</p>`;
+    const byP = {}; of.forEach(o => (byP[o.pais] = byP[o.pais] || []).push(o));
+    h += Object.keys(byP).sort((a, b) => a.localeCompare(b, "es")).map(pa => {
+      const L = byP[pa], n = L.reduce((a, o) => a + o.n, 0), byI = {};
+      L.forEach(o => (byI[o.nm + "|" + o.loc] = byI[o.nm + "|" + o.loc] || { o, items: [] }).items.push(o));
+      return `<details class="pz"><summary>${esc(pa)} · ${n} plaza${n > 1 ? "s" : ""}</summary>${Object.values(byI).map(({ o, items }) => `<p class="small"><b>${esc(o.nm)}</b>${o.loc && o.loc !== "—" ? ` · ${esc(o.loc)}` : ""} <span class="muted">(${esc(o.t)})</span><br>${items.map(i => `${i.n > 1 ? i.n + " × " : ""}${esc(i.e)}${i.idi ? ` [${esc(i.idi)}]` : ""}`).join(" · ")}</p>`).join("")}</details>`;
+    }).join("") + `<p class="small muted">Las especialidades se han traducido desde los códigos del anexo con la tabla estándar; contrástalas con el Anexo VI. ${lnk("Convocatoria en el BOE", "https://boe.es/boe/dias/2026/10/31/pdfs/BOE-A-2026-22807.pdf")}</p>` + go;
+  } else {
+    const pos = P.rows.filter(r => r.p === "A" && r.est === "vigente" && (r.rmin || []).includes("2026-27"));
+    const byP = {}; pos.forEach(r => { const n = P.inst.find(i => i.p === "A" && i.i === r.i); (byP[n.pais] = byP[n.pais] || []).push(`${n.n}: ${r.e} (${r.g})`); });
+    h += `<h3>Número de plazas</h3><p>19 plazas de asesoría técnica, repartidas, según CSIF, entre Alemania, Brasil, Bulgaria, Canadá, Costa de Marfil, Estados Unidos, Marruecos, Polonia, Portugal y Reino Unido. No he podido leer el anexo con el detalle por puesto: consúltalo en ${lnk("la convocatoria del BOE", "https://boe.es/boe/dias/2026/10/31/pdfs/BOE-A-2026-22806.pdf")}.</p>
+      <h3>Puestos que previsiblemente salen (estimación)</h3><p class="small muted">Asesorías cuyo periodo adjudicado termina en agosto de 2027, así que lo normal es que salgan en esta convocatoria si el titular no prorroga. Es una deducción de los anexos de los últimos concursos, no la lista oficial.</p>
+      ${Object.keys(byP).sort((a, b) => a.localeCompare(b, "es")).map(pa => `<details class="pz"><summary>${esc(pa)} · ${byP[pa].length}</summary>${byP[pa].map(x => `<p class="small">${esc(x)}</p>`).join("")}</details>`).join("") || '<p class="muted">Sin datos.</p>'}` + go;
+  }
+  return h;
+}
+function resumenHtml(pf) {
+  const R2 = INFO.resumen2 && INFO.resumen2[pf];
+  if (!R2) return `<p class="muted">Sin datos.</p>`;
+  const P = R2.pruebas;
+  const secs = [["fechas", "Fechas"], ["solicitud", "Cómo solicitar"], ["req", "Requisitos"], ["pruebas", "Pruebas"], ["vac", "Vacantes"], ["bar", "Checklist del baremo"]];
+  const sec = (id, t, inner) => `<section class="panel stack" id="rs-${id}"><h2>${t}</h2>${inner}</section>`;
+  return `
+  <nav class="rs-nav" aria-label="Apartados del resumen">${secs.map(([k, l]) => `<button data-rs="${k}">${l}</button>`).join("")}</nav>
+  ${sec("fechas", "Fechas del proceso", `<dl class="kv">${R2.fechas.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl>`)}
+  ${sec("solicitud", "Cómo realizar la solicitud", `<ol class="steps">${R2.solicitud.map(x => `<li>${esc(x)}</li>`).join("")}</ol><h3>Documentación que hay que aportar</h3><ul class="clean">${R2.docum.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`)}
+  ${sec("req", "Requisitos de los candidatos", `<ul class="clean">${R2.req.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`)}
+  ${sec("pruebas", "Pruebas: detalles y características", `<dl class="kv">${P.fases.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl>
+    <h3>Qué se pregunta en la fase específica</h3><ul class="clean">${P.contenidos.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+    <p class="small">${esc(P.perfilTxt)}</p>${P.perfil.length ? `<details class="pz"><summary>Ver los 14 criterios del Anexo III</summary><ol class="steps">${P.perfil.map(x => `<li>${esc(x)}</li>`).join("")}</ol></details>` : ""}
+    <p class="small muted">Para preparar el test, usa <a href="#" data-gox="estadisticas">Estadísticas</a> (qué normas pesan más) y <a href="#" data-gox="practica">Práctica por norma</a>.</p>`)}
+  ${sec("vac", "Vacantes: tipo de plaza, destino y número", vacantesHtml(pf, R2))}
+  ${sec("bar", "Checklist del baremo de la fase general (máximo 10)", `<p class="small muted">Marca los méritos que tienes y escribe cuántos años, horas o títulos. El total aplica los máximos de cada apartado. Fuente: Anexo II de la convocatoria.</p>${barHtml(pf)}`)}
+  <p class="note">${esc(R2.aviso)}</p><p class="small muted">Fuente: ${esc(R2.fuente)}.</p>`;
+}
+document.addEventListener("click", e => {
+  const r = e.target.closest("[data-rs]"); if (r) { const el = document.getElementById("rs-" + r.dataset.rs); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+  const g = e.target.closest("[data-gopu]"); if (g) { e.preventDefault(); stSec = "puestos"; go("estadisticas"); return; }
+  if (e.target.id === "bk-reset") { delete BAR[convPerfil]; barSave(); vConvocatorias(); }
+});
+document.addEventListener("input", e => {
+  const t = e.target, k = t.dataset && t.dataset.bk; if (!k) return;
+  const V = BAR[convPerfil] = BAR[convPerfil] || {};
+  if (t.type === "checkbox") V[k] = t.checked ? 1 : 0;
+  else if (t.dataset.bp !== undefined) { const a = Array.isArray(V[k]) ? V[k] : [0, 0]; a[+t.dataset.bp] = Math.max(0, Number(t.value) || 0); V[k] = a; }
+  else V[k] = Math.max(0, Number(t.value) || 0);
+  barSave(); barRefresh(convPerfil);
+});
+
 /* ---------- estadísticas ---------- */
+let stSec = "preguntas", puF = { q: "", pais: "", tipo: "", est: "", rm: "", n: 60 };
 function vEstadisticas() {
   if (!STATS) { $("#app").innerHTML = noData(); return; }
+  const secSeg = `<div class="seg" role="group" aria-label="Sección">${[["preguntas", "Preguntas y normativa"], ["puestos", "Puestos y plazas"]].map(([k, l]) => `<button data-stsec="${k}" aria-pressed="${stSec === k}">${l}</button>`).join("")}</div>`;
+  if (stSec === "puestos") { vPuestos(secSeg); return; }
   const key = S.perfil === "ambos" ? "general" : S.perfil, D = STATS.perfiles[key];
   const nombre = { general: "docentes y asesores", docentes: "docentes", asesores: "asesores técnicos" }[key];
   const short = c => c.replace("Docentes ", "Doc. ").replace("Asesores ", "Ase. ").replace("Abril", "Abr").replace("Mayo", "May");
@@ -678,7 +797,7 @@ function vEstadisticas() {
   $("#app").innerHTML = `
   <section class="stack"><div><span class="eyebrow">Estadísticas</span><h1>Qué normativa se pregunta y con qué peso</h1>
     <p class="muted" style="margin-top:6px;max-width:62ch">Análisis de las ${D.total} preguntas de los exámenes del banco (${nombre}), incluidas las de reserva.</p></div>
-    <div class="row">${perfilSeg()}</div></section>
+    <div class="row">${secSeg}${perfilSeg()}</div></section>
   <section class="stats">
     <div class="stat"><b>${D.total}</b><span class="small muted">preguntas analizadas</span></div>
     <div class="stat"><b>${D.convs.length}</b><span class="small muted">convocatorias</span></div>
@@ -704,6 +823,113 @@ document.addEventListener("click", e => {
   const v = e.target.closest("[data-stv]"); if (v) { stView = v.dataset.stv; vEstadisticas(); return; }
   if (e.target.id === "st-all") { stAll = !stAll; vEstadisticas(); }
 });
+
+/* ---------- puestos y plazas ---------- */
+const MES = ["", "ene.", "feb.", "mar.", "abr.", "may.", "jun.", "jul.", "ago.", "sept.", "oct.", "nov.", "dic."];
+const ymTxt = x => { const [a, m] = x.split("-"); return `${MES[+m]} ${a}`; };
+const perTxt = p => { if (p === "D") return "sin cubrir"; const f = p[0] === "f", [a, b] = p.replace("f", "").split("-"); return f ? `feb. 20${a} – ene. 20${b}` : `sept. 20${a} – ago. 20${b}`; };
+const CUERPO = { S: "Secundaria y FP", I: "EOI", M: "Maestros" };
+const EST_ORD = { vigente: 0, desierta: 1, finalizado: 2 };
+function vPuestos(secSeg) {
+  const P = PUESTOS;
+  if (!P) { $("#app").innerHTML = `<section class="stack"><div class="row">${secSeg}</div></section>` + noData(); return; }
+  const perf = S.perfil === "ambos" ? ["D", "A"] : [S.perfil === "docentes" ? "D" : "A"];
+  const nomPerf = { D: "Personal docente", A: "Asesoría técnica" };
+  const inst = {}; P.inst.forEach(i => inst[i.p + i.i] = i);
+  const all = P.rows.filter(r => perf.includes(r.p));
+  const paises = [...new Set(all.map(r => inst[r.p + r.i].pais))].sort((a, b) => a.localeCompare(b, "es"));
+  const tipos = [...new Set(all.map(r => inst[r.p + r.i].t))];
+  const q = puF.q.trim().toLowerCase();
+  const pos = r => r.p === "D" ? `${CUERPO[r.g]} · ${r.e}` : `Asesor/a técnico/a · ${r.e} (${r.g})`;
+  let list = all.filter(r => {
+    const n = inst[r.p + r.i];
+    if (puF.pais && n.pais !== puF.pais) return false;
+    if (puF.tipo && n.t !== puF.tipo) return false;
+    if (puF.est && r.est !== puF.est) return false;
+    if (puF.rm && !(r.rmin || []).includes(puF.rm)) return false;
+    if (q && !(`${n.pais} ${n.loc} ${n.n} ${pos(r)}`.toLowerCase().includes(q))) return false;
+    return true;
+  }).sort((a, b) => (EST_ORD[a.est] - EST_ORD[b.est]) || ((a.rmin || ["9999"])[0].localeCompare((b.rmin || ["9999"])[0])) || inst[a.p + a.i].pais.localeCompare(inst[b.p + b.i].pais, "es") || inst[a.p + a.i].n.localeCompare(inst[b.p + b.i].n, "es") || a.e.localeCompare(b.e, "es"));
+  const vigentes = all.filter(r => r.est === "vigente").length;
+  const nInst = new Set(all.map(r => r.p + r.i)).size, nPais = paises.length;
+  const rmOpts = [...new Set(all.flatMap(r => r.rmin || []))].sort();
+  // calendario de vuelta al concurso
+  const fut = P.fut.filter(f => perf.includes(f.p));
+  const convs = [...new Set(fut.map(f => f.c))].sort();
+  const maxC = Math.max(1, ...convs.map(c => fut.filter(f => f.c === c).reduce((a, f) => a + f.n, 0)));
+  const calend = convs.map(c => {
+    const L = fut.filter(f => f.c === c), tot = L.reduce((a, f) => a + f.n, 0);
+    const det = Object.entries(L.reduce((m, f) => (m[f.t] = (m[f.t] || 0) + f.n, m), {})).map(([t, n]) => `${t} ${n}`).join(" · ");
+    return `<div class="barline"><span>Convocatoria ${esc(c)}${c === "2026-27" ? ' <span class="pill ok">abierta ahora</span>' : ""}<br><span class="small muted">${esc(det)}</span></span><div class="meter" role="img" aria-label="${tot} puestos"><i style="width:${tot / maxC * 100}%"></i></div><span class="mono">${tot}</span></div>`;
+  }).join("");
+  // oferta abierta
+  const of = P.oferta, ofPais = {};
+  of.forEach(o => { (ofPais[o.pais] = ofPais[o.pais] || []).push(o); });
+  const ofHtml = Object.keys(ofPais).sort((a, b) => a.localeCompare(b, "es")).map(pa => {
+    const L = ofPais[pa], n = L.reduce((a, o) => a + o.n, 0);
+    return `<details class="pz"><summary>${esc(pa)} · ${n} plaza${n > 1 ? "s" : ""}</summary><div class="tw"><table><thead><tr><th>Institución</th><th>Cuerpo</th><th>Especialidad</th><th>Plazas</th><th>Idioma exigido</th></tr></thead><tbody>${L.map(o => `<tr><td style="white-space:normal">${esc(o.nm)}${o.loc && o.loc !== "—" ? `<br><span class="small muted">${esc(o.loc)} · ${esc(o.t)}</span>` : `<br><span class="small muted">${esc(o.t)}</span>`}</td><td>${CUERPO[o.g]}${o.g === "M" ? "" : ""}</td><td style="white-space:normal">${esc(o.e)}</td><td class="mono">${o.n}</td><td>${esc(o.idi || "—")}</td></tr>`).join("")}</tbody></table></div></details>`;
+  }).join("");
+  // cobertura
+  const cobRows = perf.flatMap(p => [...P.meta.cob[p]].sort((a, b) => b - a).map(y => {
+    const nota = [P.meta.parcial[y] && p === "D" ? P.meta.parcial[y] : "", p === "A" && P.meta.notasA[y] ? P.meta.notasA[y] : ""].filter(Boolean).join(" ");
+    return `<tr><td>${nomPerf[p]}</td><td class="mono">${y}</td><td>${P.meta.resFecha[y]}</td><td class="mono">${P.meta.adj[p + y] || 0}</td><td class="mono">${P.meta.des[p + y] || 0}</td><td style="white-space:normal">${esc(nota) || "—"}</td><td>${lnk(P.meta.boe[p + y], "https://www.boe.es/diario_boe/txt.php?id=" + P.meta.boe[p + y])}</td></tr>`;
+  })).join("");
+  const sel = (id, opts, val, todas) => `<select id="${id}" aria-label="${todas}"><option value="">${todas}</option>${opts.map(o => `<option value="${esc(o)}" ${o === val ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
+  const chips = r => Object.entries(r.h).map(([y, ps]) => ps.map(p => `<span class="chipy ${p === "D" ? "d" : "v"}" title="${esc(`Resolución de ${y}: ${perTxt(p)}`)}">${y} ${p === "D" ? "desierta" : p.replace("f", "f ")}</span>`).join("")).join("");
+  const cubierta = r => r.ya ? `${lnk("BOE " + P.meta.resFecha[r.ya], "https://www.boe.es/diario_boe/txt.php?id=" + P.meta.boe[r.p + r.ya])}<br><span class="small muted">incorporación ${ymTxt(r.ini)}</span>` : `<span class="muted">Sin adjudicar en los concursos recogidos</span>`;
+  const vuelve = r => r.est === "vigente" ? (r.rmin || []).map(c => `Conv. ${esc(c)}${c === "2026-27" ? ' <span class="pill ok">abierta</span>' : ""}`).join("<br>")
+    : r.est === "desierta" ? `<span class="small">Quedó sin cubrir: se vuelve a ofertar</span>` : `<span class="small muted">Periodo terminado; sin dato posterior (¿prorrogado?)</span>`;
+  const shown = list.slice(0, puF.n);
+  $("#app").innerHTML = `
+  <section class="stack"><div><span class="eyebrow">Estadísticas</span><h1>Puestos y plazas en el exterior</h1>
+    <p class="muted" style="margin-top:6px;max-width:64ch">Qué puestos han existido en los concursos de méritos recientes, cuándo se cubrió cada uno y cuándo es previsible que vuelva a salir. Salen de los anexos de las resoluciones del BOE; las fechas de vuelta son una estimación, no un dato oficial.</p></div>
+    <div class="row">${secSeg}${perfilSeg()}</div></section>
+  <section class="stats">
+    <div class="stat"><b>${all.length}</b><span class="small muted">puestos distintos (institución + especialidad)</span></div>
+    <div class="stat"><b>${nInst}</b><span class="small muted">instituciones y asesorías</span></div>
+    <div class="stat"><b>${nPais}</b><span class="small muted">países</span></div>
+    <div class="stat"><b>${vigentes}</b><span class="small muted">con periodo vigente tras diciembre de 2026</span></div>
+    ${perf.includes("D") ? `<div class="stat"><b>${P.meta.totOferta.S + P.meta.totOferta.M}</b><span class="small muted">plazas docentes en la convocatoria abierta 2026-27</span></div>` : ""}
+  </section>
+  <section class="panel stack"><h2>Cuándo vuelven al concurso</h2>
+    ${calend || '<p class="muted">Sin datos.</p>'}
+    <p class="small muted">Cuenta los puestos adjudicados cuyo periodo termina en cada fecha. Si el titular no prorroga, el puesto sale en la convocatoria que se publica en octubre-noviembre del año anterior a su fin (por ejemplo, un periodo hasta agosto de 2028 sale en la 2027-28). Con la permanencia máxima (${P.meta.max.D} cursos para docentes, ${P.meta.max.E} en Escuelas Europeas y ${P.meta.max.A} para asesorías, según las bases de 2026-27) la vuelta es más tarde: la tabla de abajo muestra ambas fechas. Cada fila del BOE repetida se cuenta una vez, por lo que las cifras son un mínimo.</p></section>
+  <section class="panel stack"><h2>Listado de puestos</h2>
+    <div class="grid2">
+      <div class="field srch"><label for="pq">Buscar</label><input id="pq" type="search" value="${esc(puF.q)}" placeholder="País, ciudad, centro o especialidad"></div>
+      <div class="field"><label for="pp">País</label>${sel("pp", paises, puF.pais, "Todos los países")}</div>
+      <div class="field"><label for="pt">Tipo</label>${sel("pt", tipos, puF.tipo, "Todos los tipos")}</div>
+      <div class="field"><label for="pe">Estado</label><select id="pe"><option value="">Todos</option>${[["vigente", "Periodo vigente"], ["desierta", "Quedó sin cubrir"], ["finalizado", "Periodo terminado"]].map(([k, l]) => `<option value="${k}" ${puF.est === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+      <div class="field"><label for="pr">Vuelve en</label>${sel("pr", rmOpts, puF.rm, "Cualquier convocatoria")}</div>
+    </div>
+    <p class="small muted" aria-live="polite">${list.length} de ${all.length} puestos. Orden: primero los que vuelven antes.</p>
+    <div class="tw"><table><thead><tr><th class="nm">Posición</th><th>Institución</th><th>Historial</th><th>Se cubrió</th><th>Fin del periodo</th><th>Vuelve al concurso (si no prorroga)</th><th>Límite de permanencia</th></tr></thead>
+    <tbody>${shown.map(r => { const n = inst[r.p + r.i]; return `<tr>
+      <td class="nm"><b>${esc(pos(r))}</b><br><span class="small muted">${nomPerf[r.p]}</span></td>
+      <td style="white-space:normal;min-width:200px">${esc(n.n)}<br><span class="small muted">${n.loc && n.loc !== "—" ? esc(n.loc) + ", " : ""}${esc(n.pais)} · ${esc(n.t)}</span></td>
+      <td style="white-space:normal;min-width:150px">${chips(r)}</td>
+      <td style="white-space:normal">${cubierta(r)}</td>
+      <td>${r.fin ? r.fin.map(ymTxt).join("<br>") : "—"}</td>
+      <td style="white-space:normal">${vuelve(r)}</td>
+      <td>${r.rmax ? "Conv. " + esc(r.rmax) : "—"}</td></tr>`; }).join("") || `<tr><td colspan="7" class="muted">Ningún puesto coincide con los filtros.</td></tr>`}</tbody></table></div>
+    ${list.length > puF.n ? `<div class="row"><button class="btn" id="pu-more">Ver más (${list.length - puF.n} restantes)</button></div>` : ""}
+    <p class="small muted">Historial: año de la resolución y periodo (26-28 = de sept. 2026 a ago. 2028; «f» = desde febrero; en rojo, sin cubrir). «Puesto» agrupa las plazas de una misma institución y especialidad; el BOE numera las vacantes de nuevo en cada convocatoria, así que no se puede seguir una plaza concreta, solo su institución y especialidad.</p></section>
+  ${perf.includes("D") ? `<section class="panel stack"><h2>Plazas de la convocatoria abierta 2026-27 (personal docente)</h2>
+    <p class="small muted">Anexo I del BOE de 31/10/2026: ${P.meta.totOferta.S} plazas de Secundaria y EOI y ${P.meta.totOferta.M} de Maestros. El anexo usa códigos de especialidad; los he traducido con la tabla estándar y conviene contrastarlos con el Anexo VI. Los códigos de FP y alguno más no pude traducirlos con certeza y figuran como «esp. nnn».</p>${ofHtml}</section>` : ""}
+  ${perf.includes("A") ? `<section class="panel stack"><h2>Convocatoria abierta 2026-27 (asesorías técnicas)</h2><p class="small">19 plazas. No pude leer el anexo con el detalle; según CSIF se reparten entre Alemania, Brasil, Bulgaria, Canadá, Costa de Marfil, EE. UU., Marruecos, Polonia, Portugal y Reino Unido. ${lnk("Texto de la convocatoria en el BOE", "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-22806")}.</p></section>` : ""}
+  <section class="panel stack"><h2>Qué años cubre este análisis</h2>
+    <div class="tw"><table><thead><tr><th>Perfil</th><th>Resolución</th><th>Publicada en el BOE</th><th>Adjudicadas</th><th>Desiertas</th><th>Observaciones</th><th>Fuente</th></tr></thead><tbody>${cobRows}</tbody></table></div>
+    <p class="note">Faltan datos: el anexo de docentes de 2023 y la parte principal del de 2022 no se pudieron leer, y las resoluciones de 2021 y anteriores todavía no están recogidas (la de asesorías de 2021 no incluye la tabla en el texto del BOE). Por eso el historial llega hasta 2022 en asesorías y de forma parcial en docentes. Los datos se han leído de forma automática del texto del BOE: si ves un error, el BOE manda.</p></section>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-stsec]"); if (b) { stSec = b.dataset.stsec; vEstadisticas(); window.scrollTo(0, 0); return; }
+  if (e.target.id === "pu-more") { puF.n += 80; vEstadisticas(); }
+});
+document.addEventListener("change", e => {
+  const m = { pp: "pais", pt: "tipo", pe: "est", pr: "rm" }[e.target.id];
+  if (m) { puF[m] = e.target.value; puF.n = 60; vEstadisticas(); }
+});
+document.addEventListener("input", e => { if (e.target.id === "pq") { puF.q = e.target.value; puF.n = 60; const pos = e.target.selectionStart; vEstadisticas(); const i = $("#pq"); i.focus(); i.setSelectionRange(pos, pos); } });
 
 /* ---------- normativa ---------- */
 const DB = { db: null };
@@ -765,6 +991,3 @@ document.addEventListener("click", async e => {
 
 init();
 </script>
-
-</body>
-</html>

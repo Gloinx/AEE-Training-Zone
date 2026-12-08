@@ -30,3 +30,10 @@ Se guarda en el navegador de cada dirección web. Al cambiar de dirección, expo
 
 ## Privacidad
 Con repositorio público, cualquiera puede ver el código y los datos. GitHub Pages en repositorios privados requiere plan de pago; Cloudflare Pages y Netlify lo permiten gratis.
+
+## Puestos y plazas (Estadísticas)
+Los datos están en `puestos.json`. Se generan a partir de los anexos del BOE (resoluciones de cada concurso).
+Para añadir un año o corregir datos, pide que se regenere el archivo y sustituye `puestos.json` en el repositorio.
+
+## Resumen para candidatos (Convocatorias)
+Fechas, cómo solicitar, requisitos, pruebas, vacantes por tipo y destino, y un checklist interactivo del baremo (se guarda en el navegador). Datos en `info.json` (`resumen2`).
