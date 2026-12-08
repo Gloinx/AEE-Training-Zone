@@ -1,23 +1,32 @@
 # Simulacros Acción Educativa en el Exterior
 
-Entrenamiento tipo test con las preguntas oficiales de convocatorias anteriores (docentes y asesores técnicos).
+Entrenamiento tipo test con las preguntas oficiales de convocatorias anteriores (docentes y asesores técnicos), más estadísticas, resumen de convocatorias y normativa.
 
 ## Archivos
-- `index.html`: la aplicación (simulacro, práctica por norma, falladas, progreso).
-- `bank.json`: el banco de preguntas con su respuesta oficial. Cada pregunta es un bloque con id, convocatoria, enunciado, opciones, respuesta, norma y bloque.
+- `index.html`: la aplicación (simulacro, práctica por norma, falladas, progreso, convocatorias, estadísticas, normativa).
+- `bank.json`: banco de preguntas con su respuesta oficial.
+- `stats.json`: datos de la sección Estadísticas (peso de cada norma por convocatoria, artículos y preguntas repetidas).
+- `info.json`: textos de la sección Convocatorias (plazas, plazos, fases, comparativa) y lista de la sección Normativa.
+- `normativa/`: carpeta para PDF de normativa que quieras tener dentro de la web.
 
 ## Publicar en GitHub Pages (sin instalar nada)
 1. En github.com, pulsa **New repository**, nómbralo (por ejemplo `simulacros`), déjalo en **Public** y créalo.
-2. En el repositorio: **Add file → Upload files**, arrastra `index.html`, `bank.json` y este `README.md`, y pulsa **Commit changes**.
-3. Ve a **Settings → Pages**. En *Build and deployment* elige **Deploy from a branch**, rama **main**, carpeta **/ (root)**, y guarda.
-4. Espera un par de minutos. La web quedará en `https://TU-USUARIO.github.io/simulacros/`.
+2. **Add file → Upload files**: arrastra el contenido de esta carpeta (los cuatro archivos y la carpeta `normativa`) y pulsa **Commit changes**.
+3. **Settings → Pages**: *Deploy from a branch*, rama **main**, carpeta **/ (root)**. Guarda.
+4. En un par de minutos la web estará en `https://TU-USUARIO.github.io/simulacros/`.
 
 ## Actualizar
-- Para cambiar algo, abre el archivo en GitHub (icono del lápiz), edítalo o súbelo de nuevo con **Add file → Upload files** (sustituye al anterior) y confirma. La web se republica sola en 1-2 minutos.
-- Las preguntas nuevas se añaden como bloques al final de `bank.json`, con el mismo formato que las existentes.
+- Edita o vuelve a subir un archivo desde GitHub (icono del lápiz o **Add file → Upload files**) y la web se republica sola.
+- Nuevas preguntas: añade bloques al final de `bank.json` con el mismo formato.
+- Nueva convocatoria: edita `info.json` (sección `conv`, `comparativa`, `perspectiva`).
+
+## Añadir normativa en PDF a la web
+1. Sube el PDF a la carpeta `normativa/` (por ejemplo `normativa/rd-1027-1993.pdf`).
+2. En `info.json`, dentro de `normativa`, busca la norma y cambia `"pdf": null` por `"pdf": "normativa/rd-1027-1993.pdf"`. Aparecerá el botón «PDF guardado en la web».
+También puedes subir documentos solo para tu dispositivo desde la propia sección Normativa («Mis documentos en este dispositivo»).
 
 ## Tu progreso
-El progreso se guarda en el navegador de cada dirección web. Al pasar a esta web, exporta la copia de seguridad desde la pestaña **Progreso** del artefacto antiguo e impórtala aquí.
+Se guarda en el navegador de cada dirección web. Al cambiar de dirección, exporta la copia de seguridad desde la pestaña **Progreso** del sitio antiguo e impórtala en el nuevo.
 
 ## Privacidad
-Con un repositorio público, cualquiera puede ver el código y el banco de preguntas. GitHub Pages en repositorios privados requiere un plan de pago; Cloudflare Pages y Netlify lo permiten gratis.
+Con repositorio público, cualquiera puede ver el código y los datos. GitHub Pages en repositorios privados requiere plan de pago; Cloudflare Pages y Netlify lo permiten gratis.

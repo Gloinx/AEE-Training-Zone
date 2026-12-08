@@ -1,4 +1,10 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Simulacros Acción Exterior</title>
+<meta name="claude:search" content="Web de entrenamiento para el examen tipo test de los concursos de méritos de Acción Educativa en el Exterior (personal docente y asesorías técnicas). Permite hacer simulacros cronometrados y prácticas por norma con preguntas oficiales de convocatorias anteriores, y consulta estadísticas de normativa, resumen de las convocatorias y enlaces a la normativa. Aspecto de hoja de examen azul grisáceo.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
 <style>
@@ -136,9 +142,30 @@ th,td{text-align:left;padding:6px 8px;border-top:1px solid var(--line);white-spa
   .barline{grid-template-columns:1fr auto}.barline .meter{grid-column:1/-1;order:3}
   .score .big{font-size:2.1rem}
 }
+
+/* secciones informativas */
+.cv-card{border:1px solid var(--line);border-radius:8px;padding:14px;background:var(--surface);display:flex;flex-direction:column;gap:8px}
+.cv-card.actual{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.kv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 12px;font-size:.9rem}
+.kv dt{color:var(--muted);font-weight:600} .kv dd{margin:0;overflow-wrap:anywhere}
+@media (max-width:520px){.kv{grid-template-columns:1fr}.kv dt{margin-top:6px}}
+.big-n{font-family:var(--f-mono);font-size:1.5rem;font-weight:500}
+ul.clean{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+a{color:var(--accent)}
+.heat{text-align:right;font-family:var(--f-mono);font-size:.82rem}
+.tw table td.nm{white-space:normal;min-width:200px;max-width:280px;position:sticky;left:0;background:var(--surface)}
+.tw table th.nm{position:sticky;left:0;background:var(--surface)}
+.cmp td,.cmp th{white-space:normal;vertical-align:top;min-width:130px}
+.cmp td:first-child,.cmp th:first-child{font-weight:600;min-width:140px}
+.srch{max-width:420px}
+input[type=search],input[type=file]{border:1px solid var(--line-strong);background:var(--surface);border-radius:6px;padding:8px 10px;width:100%;min-width:0}
+.ent{padding:10px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.ent:first-child{border-top:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 
+</head>
+<body>
 <header class="top"><div class="bar">
   <div class="brand"><b>Simulacros Acción Exterior</b><span class="small muted" id="subtitle">Cargando banco de preguntas…</span></div>
   <nav class="tabs" id="tabs" aria-label="Secciones"></nav>
@@ -157,7 +184,7 @@ const DEFAULTS = {
   asesores: { n: 50, min: 60 },
   ambos: { n: 40, min: 60 }
 };
-let BANK = [], BY = {}, EXAMS = [];
+let BANK = [], BY = {}, EXAMS = [], STATS = null, INFO = null;
 let S = { perfil: "docentes", hist: [], stats: {}, cfg: { pen: 0.2 } };
 let view = "inicio", run = null, timerId = null, simCfg = null, praCfg = null;
 
@@ -176,6 +203,7 @@ async function init() {
     $("#app").innerHTML = `<div class="panel"><h2>No se pudo cargar el banco de preguntas</h2><p class="muted">Recarga la página. Si persiste, el archivo bank.json no está disponible.</p></div>`;
     return;
   }
+  try { const [a, b] = await Promise.all([fetch("stats.json"), fetch("info.json")]); STATS = await a.json(); INFO = await b.json(); } catch (e) { STATS = null; INFO = null; }
   BANK.forEach(q => BY[q.id] = q);
   const seen = {};
   BANK.forEach(q => { (seen[q.exam] = seen[q.exam] || { id: q.exam, perfil: q.perfil, conv: q.conv, year: q.year, main: 0, res: 0 })[q.sec === "main" ? "main" : "res"]++; });
@@ -185,7 +213,7 @@ async function init() {
 }
 
 /* ---------- navegación ---------- */
-const TABS = [["inicio", "Inicio"], ["simulacro", "Simulacro"], ["practica", "Práctica"], ["falladas", "Falladas"], ["progreso", "Progreso"]];
+const TABS = [["inicio", "Inicio"], ["simulacro", "Simulacro"], ["practica", "Práctica"], ["falladas", "Falladas"], ["progreso", "Progreso"], ["convocatorias", "Convocatorias"], ["estadisticas", "Estadísticas"], ["normativa", "Normativa"]];
 function renderTabs() {
   $("#tabs").innerHTML = TABS.map(([k, l]) => `<button data-go="${k}" ${view === k || (run && k === run.tab) ? 'aria-current="page"' : ""}>${l}${k === "falladas" ? ` <span class="mono small muted">${failedIds().length}</span>` : ""}</button>`).join("");
 }
@@ -205,7 +233,7 @@ function confirmLeave() {
 function go(v) {
   view = v; run = run && run.done ? null : run; stopTimer(); leaveAsked = false;
   renderTabs();
-  ({ inicio: vInicio, simulacro: vSimulacro, practica: vPractica, falladas: vFalladas, progreso: vProgreso }[v])();
+  ({ inicio: vInicio, simulacro: vSimulacro, practica: vPractica, falladas: vFalladas, progreso: vProgreso, convocatorias: vConvocatorias, estadisticas: vEstadisticas, normativa: vNormativa }[v])();
   window.scrollTo(0, 0);
 }
 
@@ -562,5 +590,181 @@ document.addEventListener("click", async e => {
     else { e.target.dataset.sure = 1; e.target.textContent = "Pulsa otra vez para borrar"; }
   }
 });
+
+/* ---------- utilidades de las secciones informativas ---------- */
+const pc = (x, d = 1) => (x * 100).toFixed(d).replace(".", ",") + " %";
+const lnk = (t, u) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`;
+const noData = () => `<section class="panel"><p class="muted">No se han podido cargar los datos de esta sección (stats.json / info.json). Recarga la página.</p></section>`;
+let convPerfil = null, convTab = "resumen", stView = "pct", stAll = false, normQ = "";
+
+/* ---------- convocatorias ---------- */
+function vConvocatorias() {
+  if (!INFO) { $("#app").innerHTML = noData(); return; }
+  if (!convPerfil) convPerfil = S.perfil === "asesores" ? "asesores" : "docentes";
+  const list = INFO.conv[convPerfil], R = INFO.resumen;
+  const nombre = convPerfil === "docentes" ? "personal docente" : "asesorías técnicas";
+  const head = `
+  <section class="stack"><div><span class="eyebrow">Convocatorias</span><h1>Concursos de méritos en el exterior</h1>
+    <p class="muted" style="margin-top:6px;max-width:62ch">Datos de la convocatoria actual y de las tres anteriores. Cada dato procede de los textos oficiales o de las fuentes enlazadas; lo que no he podido comprobar figura como «no verificado».</p></div>
+    <div class="row"><div class="seg" role="group" aria-label="Perfil">${[["docentes", "Personal docente"], ["asesores", "Asesorías técnicas"]].map(([k, l]) => `<button data-cperfil="${k}" aria-pressed="${convPerfil === k}">${l}</button>`).join("")}</div>
+    <div class="seg" role="group" aria-label="Vista">${[["resumen", "Resumen para candidatos"], ["cuatro", "Las cuatro convocatorias"], ["comp", "Comparativa y perspectiva"]].map(([k, l]) => `<button data-ctab="${k}" aria-pressed="${convTab === k}">${l}</button>`).join("")}</div></div></section>`;
+  let body = "";
+  if (convTab === "resumen") {
+    body = `
+    <section class="panel stack"><h2>Quién puede participar</h2><p>${esc(R.quien)}</p>
+      <h3>Requisitos principales</h3><ul class="clean">${R.req.map(x => `<li>${esc(x)}</li>`).join("")}</ul></section>
+    <section class="panel stack"><h2>Fases y puntuaciones</h2>
+      <dl class="kv">${R.fases.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl></section>
+    <section class="panel stack"><h2>Baremo de la fase general (máximo 10)</h2>
+      ${R.baremo.map(([a, v]) => `<div class="barline"><span>${esc(a)}</span><div class="meter" role="img" aria-label="${v} puntos"><i style="width:${v / 3 * 100}%"></i></div><span class="mono">${String(v.toFixed(2)).replace(".", ",")}</span></div>`).join("")}
+      <p class="small muted">Dentro de la formación, la acción educativa en el exterior puntúa hasta 0,80 y las TIC hasta 1,00. Los programas y proyectos puntúan hasta 2,00 (0,10 por año).</p></section>
+    <section class="panel stack"><h2>Qué se pregunta en la fase específica</h2><ul class="clean">${R.contenidos.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+      <p class="small muted">Para preparar este bloque, usa <a href="#" data-gox="estadisticas">Estadísticas</a> (qué normas pesan más) y <a href="#" data-gox="practica">Práctica por norma</a>.</p></section>
+    <p class="note">${esc(R.aviso)}</p>`;
+  } else if (convTab === "cuatro") {
+    body = `<section class="stack">${list.map(c => `
+    <article class="cv-card ${c.tag === "Actual" ? "actual" : ""}">
+      <div class="row" style="justify-content:space-between"><h2>Curso ${esc(c.curso)}</h2><span class="pill ${c.tag === "Actual" ? "ok" : ""}" ${c.tag === "Actual" ? "" : 'style="background:var(--accent-soft);color:var(--accent)"'}>${esc(c.tag)}</span></div>
+      <div class="row" style="align-items:baseline;gap:8px"><span class="big-n">${c.plazas}</span><span class="muted">plazas de ${nombre}</span></div>
+      <p class="small">${esc(c.estado)}</p>
+      <dl class="kv">
+        <dt>Convocatoria</dt><dd>${lnk(c.res, c.boeUrl)} · ${esc(c.boe)}</dd>
+        <dt>Plazas</dt><dd>${esc(c.desglose)}</dd>
+        <dt>Plazo de solicitud</dt><dd>${esc(c.plazo)}</dd>
+        <dt>Examen</dt><dd>${esc(c.examen)}${c.exam && STATS ? ` · <a href="#" data-stconv="${esc(c.exam)}">ver sus preguntas en Estadísticas</a>` : ""}</dd>
+        <dt>Permanencia</dt><dd>${esc(c.perm)}</dd>
+        ${c.nov.length ? `<dt>Novedades</dt><dd><ul class="clean">${c.nov.map(x => `<li>${esc(x)}</li>`).join("")}</ul></dd>` : ""}
+        ${c.ext ? `<dt>Datos de terceros</dt><dd>${esc(c.ext)}</dd>` : ""}
+        <dt>Fuentes</dt><dd>${c.src.map(([t, u]) => lnk(t, u)).join(" · ")}</dd>
+      </dl></article>`).join("")}</section>`;
+  } else {
+    const C = INFO.comparativa;
+    body = `
+    <section class="panel stack"><h2>Lo que cambia de la actual a las tres anteriores</h2>
+      <div class="tw"><table class="cmp"><thead><tr><th></th>${C.cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead>
+      <tbody>${C.rows.map(r => `<tr>${r.map(x => `<td>${esc(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+      <p class="small muted">Las plazas son las de cada convocatoria, sin descontar las que quedaron desiertas. Las fechas de examen proceden de la web de Acción Educativa Exterior y de los cuestionarios publicados.</p></section>
+    <section class="panel stack"><h2>Análisis de las plazas: ${nombre}</h2>
+      <div class="stack">${INFO.perspectiva[convPerfil].map(p => `<p>${esc(p.trim())}</p>`).join("")}</div>
+      <div>${list.slice().reverse().map(c => `<div class="barline"><span>Curso ${esc(c.curso)}</span><div class="meter" role="img" aria-label="${c.plazas} plazas"><i style="width:${c.plazas / Math.max(...list.map(x => x.plazas)) * 100}%"></i></div><span class="mono">${c.plazas}</span></div>`).join("")}</div></section>
+    <section class="panel stack"><h2>Cómo se relacionan con los exámenes del banco</h2>
+      <div class="tw"><table class="cmp"><thead><tr><th>Examen del banco</th><th>Convocatoria</th></tr></thead><tbody>${INFO.mapa.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join("")}</tbody></table></div></section>`;
+  }
+  $("#app").innerHTML = head + body;
+}
+document.addEventListener("click", e => {
+  const p = e.target.closest("[data-cperfil]"); if (p) { convPerfil = p.dataset.cperfil; vConvocatorias(); return; }
+  const t = e.target.closest("[data-ctab]"); if (t) { convTab = t.dataset.ctab; vConvocatorias(); window.scrollTo(0, 0); return; }
+  const g = e.target.closest("[data-gox]"); if (g) { e.preventDefault(); go(g.dataset.gox); return; }
+  const sc = e.target.closest("[data-stconv]");
+  if (sc) { e.preventDefault(); S.perfil = sc.dataset.stconv.startsWith("Docentes") ? "docentes" : "asesores"; simCfg = null; praCfg = null; save(); go("estadisticas"); }
+});
+
+/* ---------- estadísticas ---------- */
+function vEstadisticas() {
+  if (!STATS) { $("#app").innerHTML = noData(); return; }
+  const key = S.perfil === "ambos" ? "general" : S.perfil, D = STATS.perfiles[key];
+  const nombre = { general: "docentes y asesores", docentes: "docentes", asesores: "asesores técnicos" }[key];
+  const short = c => c.replace("Docentes ", "Doc. ").replace("Asesores ", "Ase. ").replace("Abril", "Abr").replace("Mayo", "May");
+  const conCita = D.total - D.sin.t;
+  const rows = D.normas, shown = stAll ? rows : rows.slice(0, 20);
+  const top5 = rows.slice(0, 5).reduce((a, r) => a + r.t, 0);
+  const cell = (n, c) => {
+    const tot = D.tot[c], v = n || 0, f = tot ? v / tot : 0;
+    const bg = v ? `background:color-mix(in srgb,var(--accent) ${Math.min(70, Math.round(f * 260))}%,transparent)` : "";
+    return `<td class="heat" style="${bg}">${v ? (stView === "pct" ? pc(f, 0) : v) : "·"}</td>`;
+  };
+  const sinRow = `<tr><td class="nm"><i>Sin norma citada en el enunciado</i></td><td class="mono">${D.sin.t}</td><td class="mono">${pc(D.sin.t / D.total)}</td>${D.convs.map(c => cell(D.sin.p[c], c)).join("")}</tr>`;
+  $("#app").innerHTML = `
+  <section class="stack"><div><span class="eyebrow">Estadísticas</span><h1>Qué normativa se pregunta y con qué peso</h1>
+    <p class="muted" style="margin-top:6px;max-width:62ch">Análisis de las ${D.total} preguntas de los exámenes del banco (${nombre}), incluidas las de reserva.</p></div>
+    <div class="row">${perfilSeg()}</div></section>
+  <section class="stats">
+    <div class="stat"><b>${D.total}</b><span class="small muted">preguntas analizadas</span></div>
+    <div class="stat"><b>${D.convs.length}</b><span class="small muted">convocatorias</span></div>
+    <div class="stat"><b>${rows.length}</b><span class="small muted">normas distintas citadas</span></div>
+    <div class="stat"><b>${pc(top5 / conCita, 0)}</b><span class="small muted">de las preguntas con norma son de las 5 más frecuentes</span></div>
+    <div class="stat"><b>${D.nrep}</b><span class="small muted">preguntas repetidas entre convocatorias</span></div>
+  </section>
+  <section class="panel stack"><div class="row" style="justify-content:space-between"><h2>Peso de cada norma por convocatoria</h2>
+    <div class="seg" role="group" aria-label="Unidad"><button data-stv="pct" aria-pressed="${stView === "pct"}">% de la convocatoria</button><button data-stv="n" aria-pressed="${stView === "n"}">Nº de preguntas</button></div></div>
+    <div class="tw"><table><thead><tr><th class="nm">Norma</th><th>Preg.</th><th>Peso total</th>${D.convs.map(c => `<th title="${esc(c)}">${esc(short(c))}<br><span class="muted" style="font-weight:400">${D.tot[c]}</span></th>`).join("")}</tr></thead>
+    <tbody>${shown.map(r => `<tr><td class="nm" title="${esc(r.m)}">${esc(r.n)}</td><td class="mono">${r.t}</td><td class="mono">${pc(r.t / D.total)}</td>${D.convs.map(c => cell(r.p[c], c)).join("")}</tr>`).join("")}${sinRow}</tbody></table></div>
+    <div class="row">${rows.length > 20 ? `<button class="btn" id="st-all">${stAll ? "Ver solo las 20 primeras" : `Ver las ${rows.length} normas`}</button>` : ""}
+    <span class="small muted">El peso total divide entre todas las preguntas, también las que no citan norma (${pc(D.sin.t / D.total, 0)}). La cifra bajo cada convocatoria es su número de preguntas.</span></div></section>
+  <section class="panel stack"><h2>Artículos y apartados que se repiten</h2>
+    ${D.arts.length ? `<div class="tw"><table><thead><tr><th class="nm">Norma y artículo</th><th>Veces</th><th>Convocatorias</th></tr></thead><tbody>${D.arts.map(a => `<tr><td class="nm">${esc(a.n)} · ${esc(a.a)}</td><td class="mono">${a.t}</td><td style="white-space:normal">${a.c.map(c => esc(short(c))).join(", ")}</td></tr>`).join("")}</tbody></table></div>
+    <p class="small muted">Solo artículos citados de forma expresa en el enunciado, que aparecen en dos o más convocatorias o al menos tres veces.</p>` : `<p class="muted">No hay artículos citados que se repitan en este grupo.</p>`}</section>
+  <section class="panel stack"><h2>Preguntas que han aparecido más de una vez</h2>
+    ${D.reps.length ? D.reps.map(r => `<div class="ent"><span class="small"><b>${esc(r.a)}</b> ↔ <b>${esc(r.b)}</b>${r.n ? ` · <span class="tag norma">${esc(r.n)}</span>` : ""}</span><span>${esc(r.s)}…</span></div>`).join("") : `<p class="muted">No hay preguntas repetidas en este grupo.</p>`}
+    <p class="small muted">Se consideran la misma pregunta cuando enunciado y opciones coinciden al menos en un 85 %.</p></section>
+  <p class="note">El análisis es automático: la norma se toma del primer texto legal que cita el enunciado y las preguntas sin cita se agrupan aparte. Asesores de abril de 2024 entra en el análisis, aunque no está en el simulador por falta de plantilla de respuestas. El libro Excel con el detalle pregunta a pregunta se mantiene aparte.</p>`;
+}
+document.addEventListener("click", e => {
+  const v = e.target.closest("[data-stv]"); if (v) { stView = v.dataset.stv; vEstadisticas(); return; }
+  if (e.target.id === "st-all") { stAll = !stAll; vEstadisticas(); }
+});
+
+/* ---------- normativa ---------- */
+const DB = { db: null };
+function dbOpen() {
+  return new Promise((ok, no) => {
+    try {
+      const r = indexedDB.open("simulacros-docs", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("docs", { keyPath: "id", autoIncrement: true });
+      r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+    } catch (e) { no(e); }
+  });
+}
+async function dbAll() { const db = await dbOpen(); return new Promise((ok, no) => { const q = db.transaction("docs").objectStore("docs").getAll(); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); }
+async function dbPut(rec) { const db = await dbOpen(); return new Promise((ok, no) => { const t = db.transaction("docs", "readwrite"); t.objectStore("docs").add(rec); t.oncomplete = ok; t.onerror = () => no(t.error); }); }
+async function dbDel(id) { const db = await dbOpen(); return new Promise((ok, no) => { const t = db.transaction("docs", "readwrite"); t.objectStore("docs").delete(id); t.oncomplete = ok; t.onerror = () => no(t.error); }); }
+
+function vNormativa() {
+  if (!INFO) { $("#app").innerHTML = noData(); return; }
+  const cnt = {}; (STATS?.perfiles.general.normas || []).forEach(n => cnt[n.n] = n.t);
+  const q = normQ.trim().toLowerCase();
+  const items = INFO.normativa.filter(n => !q || n.t.toLowerCase().includes(q));
+  const groups = [...new Set(INFO.normativa.map(n => n.g))];
+  $("#app").innerHTML = `
+  <section class="stack"><div><span class="eyebrow">Normativa</span><h1>Normativa del procedimiento</h1>
+    <p class="muted" style="margin-top:6px;max-width:62ch">Las normas que citan las convocatorias o aparecen en los exámenes, con enlace al texto oficial. «Preguntada» indica cuántas preguntas del banco se refieren a ella.</p></div>
+    <div class="field srch"><label for="nq">Buscar</label><input id="nq" type="search" value="${esc(normQ)}" placeholder="Por ejemplo: 1027/1993, Escuelas Europeas…"></div></section>
+  ${groups.map(g => { const it = items.filter(n => n.g === g); return it.length ? `<section class="panel"><h2 style="margin-bottom:6px">${esc(g)}</h2>${it.map(n => `
+    <div class="ent"><span>${esc(n.t)}</span>
+      <span class="row small">${n.k && cnt[n.k] ? `<span class="tag norma">Preguntada ${cnt[n.k]} ${cnt[n.k] === 1 ? "vez" : "veces"}</span>` : ""}
+      ${n.u ? lnk(n.u === "https://www.boe.es/buscar/" ? "Buscar en el BOE" : "Texto oficial (BOE)", n.u) : ""}${n.pdf ? lnk("PDF guardado en la web", n.pdf) : ""}</span></div>`).join("")}</section>` : ""; }).join("")}
+  ${items.length ? "" : `<section class="panel"><p class="muted">Ninguna norma coincide con la búsqueda.</p></section>`}
+  <section class="panel stack"><h2>Mis documentos en este dispositivo</h2>
+    <p class="small muted">Sube aquí PDF o archivos propios (apuntes, textos consolidados, instrucciones). Se guardan solo en este navegador y no se sincronizan con otros dispositivos. Para que un documento esté disponible en todos, ponlo en la carpeta <span class="mono">normativa/</span> del repositorio y añade su ruta en <span class="mono">info.json</span>.</p>
+    <div class="row"><input id="up" type="file" multiple style="max-width:340px" aria-label="Elegir archivos"><span class="small muted" id="up-msg"></span></div>
+    <div id="mydocs"><p class="small muted">Cargando…</p></div></section>
+  <section class="panel stack"><h2>Fuentes oficiales</h2><ul class="clean">${INFO.fuentes.map(([t, u]) => `<li>${lnk(t, u)}</li>`).join("")}</ul>
+    <p class="small muted">Los enlaces a la legislación siguen el formato estándar del BOE. Si alguno no abre, búscalo por su nombre en el BOE y pásame la dirección correcta.</p></section>`;
+  renderDocs();
+}
+async function renderDocs() {
+  const box = $("#mydocs"); if (!box) return;
+  try {
+    const all = await dbAll();
+    box.innerHTML = all.length ? all.map(d => `<div class="ent"><span>${esc(d.name)} <span class="small muted">(${(d.size / 1024 / 1024 >= 1 ? (d.size / 1024 / 1024).toFixed(1) + " MB" : Math.max(1, Math.round(d.size / 1024)) + " KB")})</span></span><span class="row small"><button class="btn" data-open="${d.id}" style="padding:4px 10px">Abrir</button><button class="btn danger" data-deldoc="${d.id}" style="padding:4px 10px">Eliminar</button></span></div>`).join("") : `<p class="small muted">Todavía no has añadido documentos.</p>`;
+  } catch (e) { box.innerHTML = `<p class="small muted">Este navegador no permite guardar documentos aquí.</p>`; }
+}
+document.addEventListener("input", e => { if (e.target.id === "nq") { normQ = e.target.value; const pos = e.target.selectionStart; vNormativa(); const i = $("#nq"); i.focus(); i.setSelectionRange(pos, pos); } });
+document.addEventListener("change", async e => {
+  if (e.target.id !== "up") return;
+  const m = $("#up-msg"); let n = 0;
+  try { for (const f of e.target.files) { await dbPut({ name: f.name, type: f.type, size: f.size, blob: f }); n++; } m.textContent = `${n} añadido(s).`; } catch (x) { m.textContent = "No se pudo guardar (¿modo privado o poco espacio?)."; }
+  renderDocs();
+});
+document.addEventListener("click", async e => {
+  const o = e.target.closest("[data-open]"), d = e.target.closest("[data-deldoc]");
+  if (o) { const all = await dbAll(); const r = all.find(x => x.id === +o.dataset.open); if (r) window.open(URL.createObjectURL(r.blob), "_blank"); }
+  if (d) { await dbDel(+d.dataset.deldoc); renderDocs(); }
+});
+
 init();
 </script>
+
+</body>
+</html>
