@@ -1,0 +1,566 @@
+<title>Simulacros Acción Exterior</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
+<style>
+/* Concepto: hoja de examen. Papel gris azulado, tinta marino, burbujas de hoja de respuestas como control principal. */
+:root{
+  --bg:#EEF1F5; --surface:#FFFFFF; --ink:#14213D; --muted:#5B6678; --line:#D3DAE4; --line-strong:#B7C1CF;
+  --accent:#1F4FD1; --accent-ink:#FFFFFF; --accent-soft:#E3EBFC;
+  --ok:#17744A; --ok-soft:#DDF3E8; --ko:#B3261E; --ko-soft:#FBE3E1; --warn:#8A5A00; --warn-soft:#FFF0CF;
+  --f-head:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1420; --surface:#16202F; --ink:#E7ECF5; --muted:#98A4B8; --line:#26334A; --line-strong:#3A4A66;
+  --accent:#7FA2FF; --accent-ink:#0B1220; --accent-soft:#1B2A4A;
+  --ok:#5FD39A; --ok-soft:#12362A; --ko:#FF8A80; --ko-soft:#42191A; --warn:#F2C25C; --warn-soft:#3A2D0E; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1420; --surface:#16202F; --ink:#E7ECF5; --muted:#98A4B8; --line:#26334A; --line-strong:#3A4A66;
+  --accent:#7FA2FF; --accent-ink:#0B1220; --accent-soft:#1B2A4A;
+  --ok:#5FD39A; --ok-soft:#12362A; --ko:#FF8A80; --ko-soft:#42191A; --warn:#F2C25C; --warn-soft:#3A2D0E; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body);padding-block:0 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:860px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-head);font-weight:600;line-height:1.2;margin:0;text-wrap:balance}
+h1{font-size:1.5rem} h2{font-size:1.3rem} h3{font-size:1.05rem}
+p{margin:0}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)} .small{font-size:.85rem}
+.eyebrow{font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+
+/* cabecera */
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);
+  margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:10px max(16px,env(safe-area-inset-left,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;max-width:860px;margin:0 auto}
+.brand{display:flex;flex-direction:column;min-width:0}
+.brand b{font-family:var(--f-head);font-size:1.05rem}
+nav.tabs{display:flex;gap:2px;flex-wrap:wrap}
+nav.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:6px 10px;cursor:pointer;color:var(--muted);font-weight:500}
+nav.tabs button[aria-current="page"]{color:var(--ink);border-color:var(--accent)}
+main{padding-top:20px;display:flex;flex-direction:column;gap:18px}
+
+/* controles */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line-strong);background:var(--surface);
+  padding:9px 14px;border-radius:6px;cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger{color:var(--ko);border-color:var(--ko)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:6px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;padding:7px 12px;cursor:pointer;font-weight:500;color:var(--muted)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px}
+.stack{display:flex;flex-direction:column;gap:14px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field label,.field .lbl{font-size:.8rem;font-weight:600;color:var(--muted)}
+input[type=number],select{border:1px solid var(--line-strong);background:var(--surface);border-radius:6px;padding:8px 10px;min-width:0;width:100%}
+textarea{width:100%;min-height:90px;border:1px solid var(--line-strong);background:var(--surface);border-radius:6px;padding:8px;font:12px/1.4 var(--f-mono);color:var(--ink)}
+
+/* inicio */
+.hero{padding:6px 0 2px}
+.hero p{max-width:60ch;color:var(--muted);margin-top:6px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{border-top:2px solid var(--ink);padding-top:8px}
+.stat b{display:block;font-family:var(--f-mono);font-size:1.6rem;font-weight:500}
+.exam-list{display:flex;flex-direction:column}
+.exam-item{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.exam-item:first-child{border-top:0}
+.note{background:var(--warn-soft);color:var(--warn);border-radius:6px;padding:10px 12px;font-size:.88rem}
+
+/* examen */
+.runbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.timer{font-family:var(--f-mono);font-size:1.25rem;font-weight:500}
+.timer.low{color:var(--ko)}
+.qhead{display:flex;gap:10px;align-items:baseline;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+.qnum{font-family:var(--f-mono);font-weight:500}
+.tag{display:inline-block;font-size:.76rem;border:1px solid var(--line-strong);border-radius:4px;padding:2px 7px;color:var(--muted);max-width:100%;overflow-wrap:anywhere}
+.tag.norma{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.stem{font-size:1.02rem;line-height:1.55;margin-bottom:14px}
+.opts{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer}
+.opt:hover{border-color:var(--line-strong)}
+.bubble{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--line-strong);display:grid;place-items:center;font:500 .8rem var(--f-mono);margin-top:1px}
+.opt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.opt[aria-pressed="true"] .bubble{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.right .bubble{background:var(--ok);border-color:var(--ok);color:var(--surface)}
+.opt.wrong{border-color:var(--ko);background:var(--ko-soft)}
+.opt.wrong .bubble{background:var(--ko);border-color:var(--ko);color:var(--surface)}
+.opt .otxt{min-width:0;overflow-wrap:anywhere}
+.opt .mk{margin-left:auto;font-size:.76rem;font-weight:600;white-space:nowrap}
+.opt.right .mk{color:var(--ok)} .opt.wrong .mk{color:var(--ko)}
+.qnav{display:flex;flex-wrap:wrap;gap:6px}
+.qnav button{width:36px;height:34px;border:1px solid var(--line-strong);background:var(--surface);border-radius:5px;cursor:pointer;font:500 .8rem var(--f-mono);position:relative}
+.qnav button.done{background:var(--accent-soft);border-color:var(--accent)}
+.qnav button.cur{outline:2px solid var(--ink);outline-offset:1px}
+.qnav button.flag::after{content:"";position:absolute;top:2px;right:2px;width:7px;height:7px;border-radius:50%;background:var(--warn)}
+.qnav button.okk{background:var(--ok-soft);border-color:var(--ok)}
+.qnav button.koo{background:var(--ko-soft);border-color:var(--ko)}
+.qnav button.blk{background:var(--surface)}
+.fb{margin-top:12px;padding:10px 12px;border-radius:6px;font-size:.92rem}
+.fb.ok{background:var(--ok-soft);color:var(--ok)} .fb.ko{background:var(--ko-soft);color:var(--ko)} .fb.bl{background:var(--warn-soft);color:var(--warn)}
+.official{margin-top:10px;font-size:.84rem;color:var(--muted);border-top:1px dashed var(--line-strong);padding-top:8px}
+.confirm{border:1px solid var(--warn);background:var(--warn-soft);color:var(--ink);border-radius:8px;padding:12px}
+
+/* resultado */
+.score{display:flex;gap:24px;align-items:flex-end;flex-wrap:wrap}
+.score .big{font-family:var(--f-mono);font-size:2.6rem;line-height:1;font-weight:500}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:600}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.ko{background:var(--ko-soft);color:var(--ko)}
+.counts{display:flex;gap:18px;flex-wrap:wrap}
+.counts div{display:flex;flex-direction:column}
+.counts b{font-family:var(--f-mono);font-size:1.3rem;font-weight:500}
+.review .panel{padding:14px}
+.chk{display:flex;gap:8px;align-items:flex-start;padding:4px 0;cursor:pointer}
+.chk input{margin-top:4px;flex:none}
+.scroll{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:6px 10px;background:var(--surface)}
+.barline{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:.88rem}
+.barline:first-child{border-top:0}
+.meter{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ok)}
+.meter.lowm i{background:var(--ko)} .meter.midm i{background:var(--warn)}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;padding:6px 8px;border-top:1px solid var(--line);white-space:nowrap}
+.tw{overflow-x:auto}
+@media (max-width:520px){
+  .barline{grid-template-columns:1fr auto}.barline .meter{grid-column:1/-1;order:3}
+  .score .big{font-size:2.1rem}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<header class="top"><div class="bar">
+  <div class="brand"><b>Simulacros Acción Exterior</b><span class="small muted" id="subtitle">Cargando banco de preguntas…</span></div>
+  <nav class="tabs" id="tabs" aria-label="Secciones"></nav>
+</div></header>
+<div class="wrap"><main id="app" aria-live="polite"></main></div>
+
+<script>
+"use strict";
+/* ---------- utilidades ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const LS = "simulacros-accion-exterior-v1";
+const PERFIL = { docentes: "Docentes", asesores: "Asesores técnicos", ambos: "Ambos perfiles" };
+const DEFAULTS = {
+  docentes: { n: 40, min: 60 },
+  asesores: { n: 50, min: 60 },
+  ambos: { n: 40, min: 60 }
+};
+let BANK = [], BY = {}, EXAMS = [];
+let S = { perfil: "docentes", hist: [], stats: {}, cfg: { pen: 0.2 } };
+let view = "inicio", run = null, timerId = null, simCfg = null, praCfg = null;
+
+function load() {
+  try { const t = localStorage.getItem(LS); if (t) S = Object.assign(S, JSON.parse(t)); } catch (e) {}
+}
+function save() { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} }
+
+/* ---------- carga ---------- */
+async function init() {
+  load();
+  try {
+    const r = await fetch("bank.json");
+    BANK = await r.json();
+  } catch (e) {
+    $("#app").innerHTML = `<div class="panel"><h2>No se pudo cargar el banco de preguntas</h2><p class="muted">Recarga la página. Si persiste, el archivo bank.json no está disponible.</p></div>`;
+    return;
+  }
+  BANK.forEach(q => BY[q.id] = q);
+  const seen = {};
+  BANK.forEach(q => { (seen[q.exam] = seen[q.exam] || { id: q.exam, perfil: q.perfil, conv: q.conv, year: q.year, main: 0, res: 0 })[q.sec === "main" ? "main" : "res"]++; });
+  EXAMS = Object.values(seen).sort((a, b) => b.year - a.year || a.perfil.localeCompare(b.perfil));
+  $("#subtitle").textContent = `${BANK.length} preguntas oficiales · ${EXAMS.length} convocatorias`;
+  go("inicio");
+}
+
+/* ---------- navegación ---------- */
+const TABS = [["inicio", "Inicio"], ["simulacro", "Simulacro"], ["practica", "Práctica"], ["falladas", "Falladas"], ["progreso", "Progreso"]];
+function renderTabs() {
+  $("#tabs").innerHTML = TABS.map(([k, l]) => `<button data-go="${k}" ${view === k || (run && k === run.tab) ? 'aria-current="page"' : ""}>${l}${k === "falladas" ? ` <span class="mono small muted">${failedIds().length}</span>` : ""}</button>`).join("");
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-go]");
+  if (b) { if (run && !run.done && !confirmLeave()) return; go(b.dataset.go); }
+});
+let leaveAsked = false;
+function confirmLeave() {
+  // sin cuadros nativos: un segundo clic en cualquier pestaña confirma el abandono
+  if (leaveAsked) { leaveAsked = false; stopTimer(); run = null; return true; }
+  leaveAsked = true;
+  const n = $("#leave-note"); if (n) n.hidden = false;
+  setTimeout(() => leaveAsked = false, 4000);
+  return false;
+}
+function go(v) {
+  view = v; run = run && run.done ? null : run; stopTimer(); leaveAsked = false;
+  renderTabs();
+  ({ inicio: vInicio, simulacro: vSimulacro, practica: vPractica, falladas: vFalladas, progreso: vProgreso }[v])();
+  window.scrollTo(0, 0);
+}
+
+/* ---------- banco ---------- */
+const pool = (p = S.perfil) => BANK.filter(q => p === "ambos" || q.perfil === p);
+const label = q => `${q.perfil === "docentes" ? "Docentes" : "Asesores"} · ${q.conv}`;
+const srcOf = q => `${label(q)} · pregunta ${q.sec === "res" ? "de reserva " : "nº "}${q.num}`;
+function failedIds() { return Object.keys(S.stats).filter(id => BY[id] && S.stats[id].last === "ko"); }
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function perfilSeg() {
+  return `<div class="seg" role="group" aria-label="Perfil">${Object.entries(PERFIL).map(([k, l]) => `<button data-perfil="${k}" aria-pressed="${S.perfil === k}">${l}</button>`).join("")}</div>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-perfil]");
+  if (b) { S.perfil = b.dataset.perfil; simCfg = null; praCfg = null; save(); go(view); }
+});
+
+/* ---------- inicio ---------- */
+function vInicio() {
+  const p = pool();
+  const att = S.hist.length;
+  $("#app").innerHTML = `
+  <section class="hero stack">
+    <div><span class="eyebrow">Acción Educativa en el Exterior</span>
+    <h1>Entrena el cuestionario con las preguntas oficiales</h1>
+    <p>Cada pregunta se corrige con la plantilla de respuestas publicada por la convocatoria de la que procede. Al terminar ves la fuente exacta de cada corrección para poder contrastarla.</p></div>
+    <div class="row">${perfilSeg()}</div>
+  </section>
+  <section class="stats">
+    <div class="stat"><b>${p.length}</b><span class="small muted">preguntas en el banco</span></div>
+    <div class="stat"><b>${new Set(p.map(q => q.bloque)).size}</b><span class="small muted">normas y bloques</span></div>
+    <div class="stat"><b>${att}</b><span class="small muted">intentos realizados</span></div>
+    <div class="stat"><b>${failedIds().filter(id => S.perfil === "ambos" || BY[id].perfil === S.perfil).length}</b><span class="small muted">falladas por repasar</span></div>
+  </section>
+  <section class="panel stack">
+    <h2>Empezar</h2>
+    <div class="row">
+      <button class="btn primary" data-go="simulacro">Simulacro cronometrado</button>
+      <button class="btn" data-go="practica">Práctica por norma</button>
+      <button class="btn" data-go="falladas">Repasar falladas</button>
+    </div>
+  </section>
+  <section class="panel">
+    <h2 style="margin-bottom:6px">Convocatorias incluidas</h2>
+    <div class="exam-list">${EXAMS.filter(x => S.perfil === "ambos" || x.perfil === S.perfil).map(x => `
+      <div class="exam-item"><div><b>${x.perfil === "docentes" ? "Docentes" : "Asesores técnicos"} · ${esc(x.conv)}</b>
+      <div class="small muted">${x.main} preguntas + ${x.res} de reserva con plantilla oficial</div></div>
+      <button class="btn" data-replica="${x.id}">Hacerlo completo</button></div>`).join("")}</div>
+    ${(S.perfil !== "docentes") ? `<p class="note" style="margin-top:12px">Asesores técnicos, abril 2024: el cuestionario está cargado pero falta su plantilla de respuestas, así que no se incluye hasta tenerla. Con ella, esas 55 preguntas se añaden al banco.</p>` : ""}
+  </section>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-replica]");
+  if (b) {
+    const x = EXAMS.find(z => z.id === b.dataset.replica);
+    const ids = BANK.filter(q => q.exam === x.id && q.sec === "main").sort((a, c) => a.num - c.num).map(q => q.id);
+    const d = DEFAULTS[x.perfil], mins = ({ ase2019: 75, ase2021: 75 })[x.id] || d.min;
+    start({ kind: "sim", tab: "simulacro", title: `Réplica · ${x.perfil === "docentes" ? "Docentes" : "Asesores"} ${x.conv}`, ids, limitSec: mins * 60, pen: S.cfg.pen, immediate: false });
+  }
+});
+
+/* ---------- simulacro ---------- */
+function vSimulacro() {
+  const d = DEFAULTS[S.perfil];
+  simCfg = simCfg || { origen: "aleatorio", n: d.n, min: d.min, pen: S.cfg.pen, exam: "" };
+  const exams = EXAMS.filter(x => S.perfil === "ambos" || x.perfil === S.perfil);
+  if (!exams.find(x => x.id === simCfg.exam)) simCfg.exam = exams[0]?.id || "";
+  $("#app").innerHTML = `
+  <section class="stack"><div><span class="eyebrow">Simulacro</span><h1>Examen cronometrado</h1></div>
+  <div class="row">${perfilSeg()}</div></section>
+  <section class="panel stack">
+    <div class="field"><span class="lbl">Origen de las preguntas</span>
+      <div class="seg" style="align-self:flex-start"><button data-origen="aleatorio" aria-pressed="${simCfg.origen === "aleatorio"}">Aleatorio del banco</button><button data-origen="replica" aria-pressed="${simCfg.origen === "replica"}">Réplica de una convocatoria</button></div></div>
+    ${simCfg.origen === "replica" ? `
+      <div class="field"><label for="s-exam">Convocatoria</label><select id="s-exam">${exams.map(x => `<option value="${x.id}" ${x.id === simCfg.exam ? "selected" : ""}>${x.perfil === "docentes" ? "Docentes" : "Asesores"} · ${esc(x.conv)} (${x.main} preguntas)</option>`).join("")}</select></div>
+      <p class="small muted">Mismas preguntas, mismo orden y mismas opciones que el examen oficial.</p>` : `
+      <div class="field"><span class="lbl">Formato rápido (1,5 min por pregunta, como en docentes)</span>
+        <div class="row">${[[10, 15], [20, 30], [40, 60]].map(([n, m]) => `<button class="btn" data-qs="${n}" data-qm="${m}" aria-pressed="${simCfg.n === n && simCfg.min === m}">${n} preguntas · ${m} min</button>`).join("")}</div></div>
+      <div class="grid2"><div class="field"><label for="s-n">Número de preguntas</label><input id="s-n" type="number" min="5" max="${pool().filter(q => q.sec === "main").length}" value="${simCfg.n}"></div></div>`}
+    <div class="grid2">
+      <div class="field"><label for="s-min">Tiempo (minutos)</label><input id="s-min" type="number" min="5" max="240" value="${simCfg.min}"></div>
+      <div class="field"><label for="s-pen">Penalización por error</label><select id="s-pen">
+        ${[[0, "Sin penalización"], [0.2, "1/5 de acierto (docentes)"], [0.25, "1/4 de acierto"], [1 / 3, "1/3 de acierto"]].map(([v, l]) => `<option value="${v}" ${Math.abs(v - simCfg.pen) < 1e-6 ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+    </div>
+    <p class="small muted">Docentes: 40 preguntas, 60 minutos, error penaliza 1/5 y se aprueba con 2,5 sobre 5 (instrucciones de la convocatoria). Asesores técnicos 2019 y 2021: 40 preguntas, 75 minutos, penalización 1/5 en la réplica; en las convocatorias 2023-2026 los PDF no indican tiempo ni penalización: ajústalos aquí a lo que fije tu convocatoria.</p>
+    <div class="row"><button class="btn primary" id="go-sim">Empezar simulacro</button></div>
+  </section>`;
+}
+document.addEventListener("click", e => {
+  const qs = e.target.closest("[data-qs]");
+  if (qs) { readSim(); simCfg.n = +qs.dataset.qs; simCfg.min = +qs.dataset.qm; vSimulacro(); return; }
+  const pn = e.target.closest("[data-pn]");
+  if (pn) { readPra(); praCfg.n = +pn.dataset.pn; vPractica(); return; }
+  const o = e.target.closest("[data-origen]"); if (o) { readSim(); simCfg.origen = o.dataset.origen; vSimulacro(); }
+  if (e.target.id === "go-sim") {
+    readSim();
+    let ids;
+    if (simCfg.origen === "replica") ids = BANK.filter(q => q.exam === simCfg.exam && q.sec === "main").sort((a, b) => a.num - b.num).map(q => q.id);
+    else ids = shuffle(pool().filter(q => q.sec === "main").map(q => q.id)).slice(0, simCfg.n);
+    S.cfg.pen = simCfg.pen; save();
+    start({ kind: "sim", tab: "simulacro", title: simCfg.origen === "replica" ? `Réplica · ${label(BY[ids[0]])}` : "Simulacro aleatorio", ids, limitSec: simCfg.min * 60, pen: simCfg.pen, immediate: false });
+  }
+});
+function readSim() {
+  if (!simCfg) return;
+  const g = id => $("#" + id);
+  if (g("s-n")) simCfg.n = Math.max(5, +g("s-n").value || simCfg.n);
+  if (g("s-min")) simCfg.min = Math.max(5, +g("s-min").value || simCfg.min);
+  if (g("s-pen")) simCfg.pen = +g("s-pen").value;
+  if (g("s-exam")) simCfg.exam = g("s-exam").value;
+}
+
+/* ---------- práctica por norma ---------- */
+function vPractica() {
+  const p = pool();
+  const counts = {}; p.forEach(q => counts[q.bloque] = (counts[q.bloque] || 0) + 1);
+  const blocks = Object.keys(counts).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b));
+  praCfg = praCfg || { sel: new Set(blocks), n: 20, estado: "todas", immediate: true };
+  praCfg.sel = new Set([...praCfg.sel].filter(b => counts[b]));
+  $("#app").innerHTML = `
+  <section class="stack"><div><span class="eyebrow">Práctica</span><h1>Test por norma</h1></div><div class="row">${perfilSeg()}</div></section>
+  <section class="panel stack">
+    <div class="field"><span class="lbl">Normas y bloques</span>
+      <div class="row small"><button class="btn" id="b-all" style="padding:4px 10px">Todas</button><button class="btn" id="b-none" style="padding:4px 10px">Ninguna</button><span class="muted">${praCfg.sel.size} seleccionadas</span></div>
+      <div class="scroll">${blocks.map(b => `<label class="chk"><input type="checkbox" data-blk="${esc(b)}" ${praCfg.sel.has(b) ? "checked" : ""}><span>${esc(b)} <span class="mono muted small">${counts[b]}</span></span></label>`).join("")}</div></div>
+    <div class="field"><span class="lbl">Formato rápido</span>
+      <div class="row">${[10, 20, 40].map(n => `<button class="btn" data-pn="${n}" aria-pressed="${praCfg.n === n}">${n} preguntas</button>`).join("")}</div></div>
+    <div class="grid2">
+      <div class="field"><label for="p-n">Número de preguntas</label><input id="p-n" type="number" min="1" max="200" value="${praCfg.n}"></div>
+      <div class="field"><label for="p-est">Qué preguntas</label><select id="p-est">
+        ${[["todas", "Todas"], ["falladas", "Solo las falladas"], ["nuevas", "Solo las no vistas"]].map(([v, l]) => `<option value="${v}" ${praCfg.estado === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="p-imm" ${praCfg.immediate ? "checked" : ""}><span>Corregir cada pregunta al responderla</span></label>
+    <div class="row"><button class="btn primary" id="go-pra">Empezar práctica</button><span class="small muted" id="p-avail"></span></div>
+  </section>`;
+  updAvail();
+}
+function praIds() {
+  const failed = new Set(failedIds());
+  return pool().filter(q => praCfg.sel.has(q.bloque) && (praCfg.estado === "todas" || (praCfg.estado === "falladas" ? failed.has(q.id) : !S.stats[q.id]))).map(q => q.id);
+}
+function updAvail() { const e = $("#p-avail"); if (e) e.textContent = `${praIds().length} preguntas disponibles con este filtro`; }
+function readPra() {
+  if (!praCfg) return;
+  if ($("#p-n")) praCfg.n = Math.max(1, +$("#p-n").value || praCfg.n);
+  if ($("#p-est")) praCfg.estado = $("#p-est").value;
+  if ($("#p-imm")) praCfg.immediate = $("#p-imm").checked;
+}
+document.addEventListener("change", e => {
+  if (e.target.dataset.blk !== undefined) { e.target.checked ? praCfg.sel.add(e.target.dataset.blk) : praCfg.sel.delete(e.target.dataset.blk); readPra(); updAvail(); }
+  if (e.target.id === "p-est" || e.target.id === "p-imm") { readPra(); updAvail(); }
+  if (e.target.id === "s-exam") readSim();
+});
+document.addEventListener("click", e => {
+  if (e.target.id === "b-all" || e.target.id === "b-none") {
+    readPra();
+    const all = [...document.querySelectorAll("[data-blk]")].map(x => x.dataset.blk);
+    praCfg.sel = new Set(e.target.id === "b-all" ? all : []); vPractica();
+  }
+  if (e.target.id === "go-pra") {
+    readPra();
+    const ids = shuffle(praIds()).slice(0, praCfg.n);
+    if (!ids.length) { $("#p-avail").textContent = "No hay preguntas con ese filtro. Cambia la selección."; return; }
+    start({ kind: "pra", tab: "practica", title: "Práctica por norma", ids, limitSec: 0, pen: S.cfg.pen, immediate: praCfg.immediate });
+  }
+});
+
+/* ---------- falladas ---------- */
+function vFalladas() {
+  const ids = failedIds().filter(id => S.perfil === "ambos" || BY[id].perfil === S.perfil);
+  $("#app").innerHTML = `
+  <section class="stack"><div><span class="eyebrow">Repaso</span><h1>Preguntas falladas</h1></div><div class="row">${perfilSeg()}</div></section>
+  <section class="panel stack">
+    ${ids.length ? `<p><b>${ids.length}</b> preguntas en las que tu último intento fue un error. Al acertarlas salen de esta lista.</p>
+      <div class="row"><button class="btn primary" id="go-fall">Repasar ahora</button></div>
+      <div class="scroll">${ids.slice(0, 60).map(id => `<div class="small" style="padding:5px 0;border-top:1px solid var(--line)"><span class="mono muted">${esc(srcOf(BY[id]))}</span><br>${esc(BY[id].stem.slice(0, 140))}${BY[id].stem.length > 140 ? "…" : ""}</div>`).join("")}</div>`
+      : `<p>Todavía no tienes falladas para este perfil. Haz un simulacro o una práctica y las preguntas erróneas aparecerán aquí.</p>`}
+  </section>`;
+}
+document.addEventListener("click", e => {
+  if (e.target.id === "go-fall") {
+    const ids = shuffle(failedIds().filter(id => S.perfil === "ambos" || BY[id].perfil === S.perfil));
+    start({ kind: "fall", tab: "falladas", title: "Repaso de falladas", ids, limitSec: 0, pen: S.cfg.pen, immediate: true });
+  }
+});
+
+/* ---------- ejecución ---------- */
+function start(cfg) {
+  run = Object.assign({ ans: {}, flags: new Set(), i: 0, t0: Date.now(), done: false, checked: {}, askSubmit: false }, cfg);
+  renderRun();
+  if (run.limitSec) { stopTimer(); timerId = setInterval(tick, 1000); tick(); }
+}
+function stopTimer() { if (timerId) clearInterval(timerId); timerId = null; }
+function remaining() { return Math.max(0, run.limitSec - Math.floor((Date.now() - run.t0) / 1000)); }
+function fmt(s) { const m = Math.floor(s / 60), r = s % 60; return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`; }
+function tick() {
+  if (!run || run.done) return stopTimer();
+  const r = remaining(), t = $("#timer");
+  if (t) { t.textContent = fmt(r); t.classList.toggle("low", r <= 300); }
+  if (r <= 0) submit(true);
+}
+function renderRun() {
+  renderTabs();
+  const q = BY[run.ids[run.i]], total = run.ids.length;
+  const ans = run.ans[q.id], shown = run.immediate && run.checked[q.id];
+  const answered = Object.keys(run.ans).length;
+  $("#app").innerHTML = `
+  <section class="runbar">
+    <div><span class="eyebrow">${esc(run.title)}</span><div class="small muted">${answered} de ${total} contestadas</div></div>
+    ${run.limitSec ? `<div class="timer" id="timer" aria-label="Tiempo restante">${fmt(remaining())}</div>` : ""}
+  </section>
+  <p class="note" id="leave-note" hidden>Estás en mitad de un ejercicio. Pulsa otra vez una pestaña para abandonarlo sin guardar.</p>
+  <section class="panel">
+    <div class="qhead"><span class="qnum">Pregunta ${run.i + 1} / ${total}</span>
+      <span class="row" style="gap:6px">${q.norma ? `<span class="tag norma">${esc(q.norma)}</span>` : `<span class="tag">${esc(q.bloque)}</span>`}</span></div>
+    <p class="stem">${esc(q.stem)}</p>
+    <div class="opts" role="group" aria-label="Opciones de respuesta">${["A", "B", "C", "D"].map(L => {
+      let cls = "";
+      if (shown) cls = L === q.ans ? "right" : (L === ans ? "wrong" : "");
+      const mk = shown ? (L === q.ans ? "Correcta" : (L === ans ? "Tu respuesta" : "")) : "";
+      return `<button class="opt ${cls}" data-opt="${L}" aria-pressed="${ans === L}" ${shown ? "disabled" : ""}><span class="bubble">${L}</span><span class="otxt">${esc(q.opts[L])}</span>${mk ? `<span class="mk">${mk}</span>` : ""}</button>`;
+    }).join("")}</div>
+    ${shown ? feedback(q, ans) : ""}
+    <div class="row" style="margin-top:14px;justify-content:space-between">
+      <div class="row"><button class="btn" id="prev" ${run.i === 0 ? "disabled" : ""}>Anterior</button><button class="btn" id="next" ${run.i === total - 1 ? "disabled" : ""}>Siguiente</button></div>
+      <div class="row">
+        ${!run.immediate ? `<button class="btn" id="clear" ${ans ? "" : "disabled"}>Dejar en blanco</button>` : ""}
+        <button class="btn" id="flag">${run.flags.has(q.id) ? "Quitar marca" : "Marcar para revisar"}</button></div>
+    </div>
+  </section>
+  <section class="panel stack">
+    <div class="qnav" role="group" aria-label="Ir a la pregunta">${run.ids.map((id, k) => {
+      let c = "";
+      if (run.immediate && run.checked[id]) c = run.ans[id] === BY[id].ans ? "okk" : "koo"; else if (run.ans[id]) c = "done";
+      return `<button class="${c} ${k === run.i ? "cur" : ""} ${run.flags.has(id) ? "flag" : ""}" data-q="${k}" aria-label="Pregunta ${k + 1}">${k + 1}</button>`;
+    }).join("")}</div>
+    ${run.askSubmit ? `<div class="confirm stack"><p>${total - answered ? `Te quedan <b>${total - answered}</b> sin contestar (puntúan 0, sin penalización). ` : ""}¿Entregar ahora?</p>
+      <div class="row"><button class="btn primary" id="submit-yes">Sí, entregar</button><button class="btn" id="submit-no">Seguir</button></div></div>`
+      : `<div class="row"><button class="btn primary" id="submit">${run.kind === "sim" ? "Entregar examen" : "Terminar y ver resultado"}</button></div>`}
+  </section>`;
+}
+function feedback(q, ans) {
+  const ok = ans === q.ans;
+  return `<div class="fb ${ok ? "ok" : "ko"}"><b>${ok ? "Correcto." : `Incorrecto. La respuesta oficial es la ${q.ans}.`}</b></div>
+  <div class="official">${esc(q.norma || q.bloque)} · Corrección según la plantilla oficial de ${esc(srcOf(q))}: <b>${q.ans}</b>.${q.nota ? " " + esc(q.nota) : ""}</div>`;
+}
+document.addEventListener("click", e => {
+  if (!run || run.done) return;
+  const o = e.target.closest("[data-opt]");
+  if (o && !o.disabled) {
+    const q = BY[run.ids[run.i]];
+    if (run.immediate) { if (run.checked[q.id]) return; run.ans[q.id] = o.dataset.opt; run.checked[q.id] = true; }
+    else if (run.ans[q.id] === o.dataset.opt) delete run.ans[q.id];
+    else run.ans[q.id] = o.dataset.opt;
+    return renderRun();
+  }
+  const n = e.target.closest("[data-q]"); if (n) { run.i = +n.dataset.q; return renderRun(); }
+  const id = e.target.id;
+  if (id === "prev") { run.i--; renderRun(); }
+  if (id === "next") { run.i++; renderRun(); }
+  if (id === "clear") { delete run.ans[run.ids[run.i]]; renderRun(); }
+  if (id === "flag") { const k = run.ids[run.i]; run.flags.has(k) ? run.flags.delete(k) : run.flags.add(k); renderRun(); }
+  if (id === "submit") { run.askSubmit = true; renderRun(); }
+  if (id === "submit-no") { run.askSubmit = false; renderRun(); }
+  if (id === "submit-yes") submit(false);
+});
+document.addEventListener("keydown", e => {
+  if (!run || run.done || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  const L = e.key.toUpperCase();
+  if ("ABCD".includes(L) && L.length === 1) { const b = $(`[data-opt="${L}"]`); if (b && !b.disabled) b.click(); }
+  if (e.key === "ArrowRight" && run.i < run.ids.length - 1) { run.i++; renderRun(); }
+  if (e.key === "ArrowLeft" && run.i > 0) { run.i--; renderRun(); }
+});
+
+/* ---------- corrección y resultado ---------- */
+function grade() {
+  let ok = 0, ko = 0, bl = 0;
+  run.ids.forEach(id => { const a = run.ans[id]; if (!a) bl++; else if (a === BY[id].ans) ok++; else ko++; });
+  const n = run.ids.length;
+  const net = Math.max(0, ok - ko * run.pen);
+  return { ok, ko, bl, n, net, nota5: net / n * 5 };
+}
+function submit(auto) {
+  stopTimer(); run.done = true; run.auto = auto;
+  const g = run.res = grade(); run.secs = Math.floor((Date.now() - run.t0) / 1000);
+  run.ids.forEach(id => {
+    const a = run.ans[id]; if (!a) return;
+    const s = S.stats[id] = S.stats[id] || { ok: 0, ko: 0, last: "" };
+    if (a === BY[id].ans) { s.ok++; s.last = "ok"; } else { s.ko++; s.last = "ko"; }
+  });
+  S.hist.push({ t: Date.now(), kind: run.kind, title: run.title, n: g.n, ok: g.ok, ko: g.ko, bl: g.bl, pen: run.pen, nota5: +g.nota5.toFixed(2), secs: run.secs, perfil: S.perfil });
+  S.hist = S.hist.slice(-200); save();
+  run.filter = "todas"; renderResult();
+}
+function renderResult() {
+  renderTabs();
+  const g = run.res, docentes = run.ids.every(id => BY[id].perfil === "docentes");
+  const pass = g.nota5 >= 2.5;
+  const list = run.ids.map((id, k) => ({ q: BY[id], k, a: run.ans[id] })).filter(x => run.filter === "todas" || (run.filter === "falladas" && x.a && x.a !== x.q.ans) || (run.filter === "blanco" && !x.a) || (run.filter === "errores" && (!x.a || x.a !== x.q.ans)));
+  $("#app").innerHTML = `
+  <section class="panel stack">
+    <span class="eyebrow">${esc(run.title)}${run.auto ? " · tiempo agotado" : ""}</span>
+    <div class="score"><div><div class="big">${g.nota5.toFixed(2).replace(".", ",")}<span class="muted" style="font-size:1.1rem"> / 5</span></div></div>
+      ${docentes && run.kind === "sim" ? `<span class="pill ${pass ? "ok" : "ko"}">${pass ? "Supera el mínimo de 2,5" : "No alcanza el mínimo de 2,5"}</span>` : ""}</div>
+    <div class="counts"><div><b style="color:var(--ok)">${g.ok}</b><span class="small muted">aciertos</span></div><div><b style="color:var(--ko)">${g.ko}</b><span class="small muted">errores</span></div><div><b>${g.bl}</b><span class="small muted">en blanco</span></div><div><b>${fmt(run.secs)}</b><span class="small muted">tiempo</span></div></div>
+    <p class="small muted">Puntuación = (aciertos − errores × ${run.pen === 0 ? "0" : run.pen === 0.2 ? "1/5" : run.pen === 0.25 ? "1/4" : "1/3"}) ÷ ${g.n} preguntas × 5. Las respuestas en blanco no penalizan.</p>
+    <div class="row"><button class="btn primary" data-go="${run.tab}">Nuevo intento</button><button class="btn" data-go="falladas">Ir a falladas</button></div>
+  </section>
+  <section class="stack review">
+    <div class="row" style="justify-content:space-between"><h2>Corrección</h2>
+      <div class="seg">${[["todas", "Todas"], ["errores", "Errores y blancos"], ["falladas", "Solo errores"]].map(([k, l]) => `<button data-rf="${k}" aria-pressed="${run.filter === k}">${l}</button>`).join("")}</div></div>
+    ${list.map(({ q, k, a }) => `
+    <article class="panel">
+      <div class="qhead"><span class="qnum">${k + 1}.</span><span class="row" style="gap:6px">${a ? (a === q.ans ? '<span class="pill ok">Acierto</span>' : '<span class="pill ko">Error</span>') : '<span class="pill" style="background:var(--warn-soft);color:var(--warn)">En blanco</span>'}${q.norma ? `<span class="tag norma">${esc(q.norma)}</span>` : `<span class="tag">${esc(q.bloque)}</span>`}</span></div>
+      <p class="stem">${esc(q.stem)}</p>
+      <div class="opts">${["A", "B", "C", "D"].map(L => `<div class="opt ${L === q.ans ? "right" : (L === a ? "wrong" : "")}"><span class="bubble">${L}</span><span class="otxt">${esc(q.opts[L])}</span>${L === q.ans ? '<span class="mk">Correcta</span>' : (L === a ? '<span class="mk">Tu respuesta</span>' : "")}</div>`).join("")}</div>
+      <div class="official">Plantilla oficial de <b>${esc(srcOf(q))}</b>: respuesta <b>${q.ans}</b>.${q.nota ? " " + esc(q.nota) : ""}${q.ocr ? " Texto transcrito por reconocimiento óptico de un PDF escaneado: si ves una errata, contrástala con el original (la respuesta oficial es fiable)." : ""}</div>
+    </article>`).join("") || `<div class="panel"><p>No hay preguntas en este filtro.</p></div>`}
+  </section>`;
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-rf]"); if (b && run && run.done) { run.filter = b.dataset.rf; renderResult(); } });
+
+/* ---------- progreso ---------- */
+function vProgreso() {
+  const byB = {};
+  Object.entries(S.stats).forEach(([id, s]) => { const q = BY[id]; if (!q) return; const b = byB[q.bloque] = byB[q.bloque] || { ok: 0, ko: 0 }; b.ok += s.ok; b.ko += s.ko; });
+  const rows = Object.entries(byB).map(([b, v]) => ({ b, ...v, tot: v.ok + v.ko, pct: v.ok / (v.ok + v.ko) })).sort((a, b) => a.pct - b.pct);
+  const last = S.hist.slice(-12).reverse();
+  $("#app").innerHTML = `
+  <section class="stack"><div><span class="eyebrow">Progreso</span><h1>Tus resultados</h1></div></section>
+  <section class="panel stack"><h2>Acierto por norma</h2>
+    ${rows.length ? `<div>${rows.map(r => `<div class="barline"><span>${esc(r.b)}</span><div class="meter ${r.pct < .5 ? "lowm" : r.pct < .75 ? "midm" : ""}" role="img" aria-label="${Math.round(r.pct * 100)}% de acierto"><i style="width:${Math.round(r.pct * 100)}%"></i></div><span class="mono">${Math.round(r.pct * 100)}% <span class="muted small">(${r.tot})</span></span></div>`).join("")}</div><p class="small muted">Ordenado de peor a mejor. Entre paréntesis, respuestas contestadas.</p>` : `<p class="muted">Sin datos todavía. Completa un intento para ver tu acierto por norma.</p>`}
+  </section>
+  <section class="panel stack"><h2>Últimos intentos</h2>
+    ${last.length ? `<div class="tw"><table><thead><tr><th>Fecha</th><th>Ejercicio</th><th>Aciertos</th><th>Errores</th><th>Blanco</th><th>Nota /5</th><th>Tiempo</th></tr></thead><tbody>${last.map(h => `<tr><td class="mono">${new Date(h.t).toLocaleString("es-ES", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</td><td>${esc(h.title)}</td><td class="mono">${h.ok}</td><td class="mono">${h.ko}</td><td class="mono">${h.bl}</td><td class="mono"><b>${String(h.nota5.toFixed(2)).replace(".", ",")}</b></td><td class="mono">${fmt(h.secs)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="muted">Aún no has completado ningún intento.</p>`}
+  </section>
+  <section class="panel stack"><h2>Copia de seguridad</h2>
+    <p class="small muted">Tus resultados se guardan solo en este navegador. Para llevarlos a otro dispositivo, copia el texto y pégalo allí en «Importar».</p>
+    <textarea id="bk" aria-label="Datos de progreso"></textarea>
+    <div class="row"><button class="btn" id="bk-copy">Exportar y copiar</button><button class="btn" id="bk-imp">Importar el texto</button><button class="btn danger" id="bk-del">Borrar progreso</button><span class="small muted" id="bk-msg"></span></div>
+  </section>`;
+}
+document.addEventListener("click", async e => {
+  const m = $("#bk-msg"); const t = $("#bk");
+  if (e.target.id === "bk-copy") {
+    t.value = JSON.stringify({ hist: S.hist, stats: S.stats, cfg: S.cfg }); t.select();
+    try { await navigator.clipboard.writeText(t.value); m.textContent = "Copiado."; } catch (x) { m.textContent = "Selecciona el texto y cópialo."; }
+  }
+  if (e.target.id === "bk-imp") {
+    try { const d = JSON.parse(t.value); if (!d.stats || !d.hist) throw 0; S.hist = d.hist; S.stats = d.stats; S.cfg = d.cfg || S.cfg; save(); m.textContent = "Importado."; setTimeout(() => go("progreso"), 500); } catch (x) { m.textContent = "El texto no es una copia válida."; }
+  }
+  if (e.target.id === "bk-del") {
+    if (e.target.dataset.sure) { S.hist = []; S.stats = {}; save(); go("progreso"); }
+    else { e.target.dataset.sure = 1; e.target.textContent = "Pulsa otra vez para borrar"; }
+  }
+});
+init();
+</script>
