@@ -37,3 +37,6 @@ Para añadir un año o corregir datos, pide que se regenere el archivo y sustitu
 
 ## Resumen para candidatos (Convocatorias)
 Fechas, cómo solicitar, requisitos, pruebas, vacantes por tipo y destino, y un checklist interactivo del baremo (se guarda en el navegador). Datos en `info.json` (`resumen2`).
+
+## Actualización con los PDF oficiales 2026-27
+Las convocatorias de docentes (BOE-A-2026-22807) y asesorías (BOE-A-2026-22806) se han leído íntegras: Anexo I de plazas (134 docentes y 19 asesorías), idiomas, Anexos III y IV y baremo. `puestos.json` (`oferta`, `ofertaA`) y `info.json` (`resumen2`) salen de ahí.

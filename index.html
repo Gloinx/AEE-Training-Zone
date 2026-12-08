@@ -715,6 +715,12 @@ function barHtml(pf) {
     ${ap.subs.map((sb, j) => `${sb.n ? `<div class="row" style="justify-content:space-between"><b>${esc(sb.n)}</b><span class="mono small" id="bt-sub-${i}-${j}">${f2(c.aps[i].subs[j])} / ${f2(sb.max)}</span></div>` : ""}${sb.items.map(item).join("")}`).join("")}</div>`).join("")}
   <div class="row"><button class="btn" id="bk-reset">Borrar mis marcas</button><span class="small muted">Se guardan solo en este navegador. Es una estimación: cada mérito solo puntúa en un apartado, y la Administración contrasta la documentación.</span></div>`;
 }
+
+const idiTxt = o => o.idi && o.idi.length ? o.idi.map(x => `${x.l} ${x.n}`).join(" o ") : "—";
+const ofTable = L => `<div class="tw"><table><thead><tr><th class="nm">Centro</th><th>Cuerpos y especialidades</th><th>Plazas</th><th>Idioma (elige uno)</th></tr></thead><tbody>${L.map(o => `<tr><td class="nm" style="white-space:normal">${esc(o.nm)}<br><span class="small muted">${o.loc && o.loc !== "—" ? esc(o.loc) + " · " : ""}${esc(o.t)} · <span class="mono">${esc(o.cod)}</span></span></td><td style="white-space:normal">${o.gs.map(g => `<b>${esc(g.c)}</b>: ${g.e.map(esc).join(", ")}`).join("<br>")}${o.obs && o.obs.length ? `<br><span class="small muted">${o.obs.map(esc).join(" ")}</span>` : ""}</td><td class="mono">${o.n}</td><td style="white-space:normal">${esc(idiTxt(o))}</td></tr>`).join("")}</tbody></table></div>`;
+const ofPaisHtml = of => { const byP = {}; of.forEach(o => (byP[o.pais] = byP[o.pais] || []).push(o)); return Object.keys(byP).sort((a, b) => a.localeCompare(b, "es")).map(pa => { const L = byP[pa], n = L.reduce((a, o) => a + o.n, 0); return `<details class="pz"><summary>${esc(pa)} · ${n} plaza${n > 1 ? "s" : ""}</summary>${ofTable(L)}</details>`; }).join(""); };
+const ofTableA = L => `<div class="tw"><table><thead><tr><th class="nm">Asesoría</th><th>Cuerpos y especialidades</th><th>Plazas</th><th>Idioma (elige uno)</th></tr></thead><tbody>${L.map(o => `<tr><td class="nm" style="white-space:normal">${esc(o.nm)}<br><span class="small muted mono">${esc(o.cod)}</span></td><td style="white-space:normal">${o.g.map(g => `<b>${esc(g.c)}</b>: ${g.e.map(esc).join(", ")}`).join("<br>")}</td><td class="mono">${o.n}</td><td style="white-space:normal">${esc(idiTxt(o))}</td></tr>`).join("")}</tbody></table></div>`;
+const ofPaisHtmlA = of => { const byP = {}; of.forEach(o => (byP[o.pais] = byP[o.pais] || []).push(o)); return Object.keys(byP).sort((a, b) => a.localeCompare(b, "es")).map(pa => { const L = byP[pa], n = L.reduce((a, o) => a + o.n, 0); return `<details class="pz"><summary>${esc(pa)} · ${n} plaza${n > 1 ? "s" : ""}</summary>${ofTableA(L)}</details>`; }).join(""); };
 function vacantesHtml(pf, R2) {
   const P = PUESTOS;
   let h = `<ul class="clean">${R2.destino.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
@@ -727,19 +733,13 @@ function vacantesHtml(pf, R2) {
     h += `<h3>Plazas de la convocatoria 2026-27 por tipo</h3><div class="tw"><table><thead><tr><th class="nm">Tipo de plaza</th><th>Secundaria y EOI</th><th>Maestros</th><th>Total</th></tr></thead><tbody>
       ${tipos.map(([t, l]) => `<tr><td class="nm">${l}</td><td class="mono">${cnt(t, "S")}</td><td class="mono">${cnt(t, "M")}</td><td class="mono">${cnt(t)}</td></tr>`).join("")}
       <tr><td class="nm"><b>Total</b></td><td class="mono"><b>${cnt("", "S") || of.filter(o => o.g === "S").reduce((a, o) => a + o.n, 0)}</b></td><td class="mono"><b>${of.filter(o => o.g === "M").reduce((a, o) => a + o.n, 0)}</b></td><td class="mono"><b>${tot}</b></td></tr></tbody></table></div>
-      <h3>Destinos</h3><p class="small muted">Plazas por país, con la institución, la especialidad y el idioma exigido. Las ALCE no indican localidad en el anexo.</p>`;
-    const byP = {}; of.forEach(o => (byP[o.pais] = byP[o.pais] || []).push(o));
-    h += Object.keys(byP).sort((a, b) => a.localeCompare(b, "es")).map(pa => {
-      const L = byP[pa], n = L.reduce((a, o) => a + o.n, 0), byI = {};
-      L.forEach(o => (byI[o.nm + "|" + o.loc] = byI[o.nm + "|" + o.loc] || { o, items: [] }).items.push(o));
-      return `<details class="pz"><summary>${esc(pa)} · ${n} plaza${n > 1 ? "s" : ""}</summary>${Object.values(byI).map(({ o, items }) => `<p class="small"><b>${esc(o.nm)}</b>${o.loc && o.loc !== "—" ? ` · ${esc(o.loc)}` : ""} <span class="muted">(${esc(o.t)})</span><br>${items.map(i => `${i.n > 1 ? i.n + " × " : ""}${esc(i.e)}${i.idi ? ` [${esc(i.idi)}]` : ""}`).join(" · ")}</p>`).join("")}</details>`;
-    }).join("") + `<p class="small muted">Las especialidades se han traducido desde los códigos del anexo con la tabla estándar; contrástalas con el Anexo VI. ${lnk("Convocatoria en el BOE", "https://boe.es/boe/dias/2026/10/31/pdfs/BOE-A-2026-22807.pdf")}</p>` + go;
+      <h3>Destinos</h3><p class="small muted">Anexo I del BOE de 31/10/2026, tal como figura: centro, cuerpos y especialidades, plazas e idiomas. En las plazas con varios idiomas hay que elegir uno. Las ALCE no indican localidad.</p>${ofPaisHtml(of)}<p class="small muted">${lnk("Convocatoria en el BOE", "https://boe.es/boe/dias/2026/10/31/pdfs/BOE-A-2026-22807.pdf")}</p>` + go;
   } else {
-    const pos = P.rows.filter(r => r.p === "A" && r.est === "vigente" && (r.rmin || []).includes("2026-27"));
-    const byP = {}; pos.forEach(r => { const n = P.inst.find(i => i.p === "A" && i.i === r.i); (byP[n.pais] = byP[n.pais] || []).push(`${n.n}: ${r.e} (${r.g})`); });
-    h += `<h3>Número de plazas</h3><p>19 plazas de asesoría técnica, repartidas, según CSIF, entre Alemania, Brasil, Bulgaria, Canadá, Costa de Marfil, Estados Unidos, Marruecos, Polonia, Portugal y Reino Unido. No he podido leer el anexo con el detalle por puesto: consúltalo en ${lnk("la convocatoria del BOE", "https://boe.es/boe/dias/2026/10/31/pdfs/BOE-A-2026-22806.pdf")}.</p>
-      <h3>Puestos que previsiblemente salen (estimación)</h3><p class="small muted">Asesorías cuyo periodo adjudicado termina en agosto de 2027, así que lo normal es que salgan en esta convocatoria si el titular no prorroga. Es una deducción de los anexos de los últimos concursos, no la lista oficial.</p>
-      ${Object.keys(byP).sort((a, b) => a.localeCompare(b, "es")).map(pa => `<details class="pz"><summary>${esc(pa)} · ${byP[pa].length}</summary>${byP[pa].map(x => `<p class="small">${esc(x)}</p>`).join("")}</details>`).join("") || '<p class="muted">Sin datos.</p>'}` + go;
+    const oa = P.ofertaA, v = P.meta.validacion;
+    const nPais = new Set(oa.map(o => o.pais)).size;
+    h += `<h3>Plazas de la convocatoria 2026-27</h3><p>${oa.reduce((a, o) => a + o.n, 0)} plazas de asesoría técnica en ${nPais} países, repartidas en ${oa.length} puestos del Anexo I. Dos están abiertas a Maestros (Portugal y una de Reino Unido) y una a Inspectores de Educación (Marruecos).</p>${ofPaisHtmlA(oa)}
+      <p class="small muted">Notas del Anexo I: la asesoría de Costa de Marfil depende de la Consejería de Marruecos; las de Canadá dependen de la Agregaduría de Educación en Canadá y, a su vez, de la Consejería en Estados Unidos y Canadá; la incorporación en Estados Unidos exige cumplir los requisitos migratorios. Los códigos de especialidad se han traducido con el Anexo VI. ${lnk("Convocatoria en el BOE", "https://boe.es/boe/dias/2026/10/31/pdfs/BOE-A-2026-22806.pdf")}</p>
+      <p class="small muted">Contraste con mi estimación: a partir de los concursos anteriores había calculado ${v.estA} asesorías para esta convocatoria y ${v.estD} plazas docentes; el BOE trae ${v.realA} y ${v.realD}. De las asesorías, solo ${v.aciertoA} de las ${v.estA} estimadas coinciden con el Anexo I, así que las fechas de vuelta al concurso del resto del análisis son orientativas.</p>` + go;
   }
   return h;
 }
@@ -756,7 +756,7 @@ function resumenHtml(pf) {
   ${sec("req", "Requisitos de los candidatos", `<ul class="clean">${R2.req.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`)}
   ${sec("pruebas", "Pruebas: detalles y características", `<dl class="kv">${P.fases.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl>
     <h3>Qué se pregunta en la fase específica</h3><ul class="clean">${P.contenidos.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
-    <p class="small">${esc(P.perfilTxt)}</p>${P.perfil.length ? `<details class="pz"><summary>Ver los 14 criterios del Anexo III</summary><ol class="steps">${P.perfil.map(x => `<li>${esc(x)}</li>`).join("")}</ol></details>` : ""}
+    <p class="small">${esc(P.perfilTxt)}</p>${P.perfil.length ? `<details class="pz"><summary>Ver los ${P.perfil.length} criterios del Anexo III</summary><ol class="steps">${P.perfil.map(x => `<li>${esc(x)}</li>`).join("")}</ol></details>` : ""}
     <p class="small muted">Para preparar el test, usa <a href="#" data-gox="estadisticas">Estadísticas</a> (qué normas pesan más) y <a href="#" data-gox="practica">Práctica por norma</a>.</p>`)}
   ${sec("vac", "Vacantes: tipo de plaza, destino y número", vacantesHtml(pf, R2))}
   ${sec("bar", "Checklist del baremo de la fase general (máximo 10)", `<p class="small muted">Marca los méritos que tienes y escribe cuántos años, horas o títulos. El total aplica los máximos de cada apartado. Fuente: Anexo II de la convocatoria.</p>${barHtml(pf)}`)}
@@ -860,15 +860,11 @@ function vPuestos(secSeg) {
   const calend = convs.map(c => {
     const L = fut.filter(f => f.c === c), tot = L.reduce((a, f) => a + f.n, 0);
     const det = Object.entries(L.reduce((m, f) => (m[f.t] = (m[f.t] || 0) + f.n, m), {})).map(([t, n]) => `${t} ${n}`).join(" · ");
-    return `<div class="barline"><span>Convocatoria ${esc(c)}${c === "2026-27" ? ' <span class="pill ok">abierta ahora</span>' : ""}<br><span class="small muted">${esc(det)}</span></span><div class="meter" role="img" aria-label="${tot} puestos"><i style="width:${tot / maxC * 100}%"></i></div><span class="mono">${tot}</span></div>`;
+    return `<div class="barline"><span>Convocatoria ${esc(c)}${c === "2026-27" ? ' <span class="pill ok">abierta ahora · oficial</span>' : ' <span class="pill" style="background:var(--warn-soft);color:var(--warn)">estimación</span>'}<br><span class="small muted">${esc(det)}</span></span><div class="meter" role="img" aria-label="${tot} puestos"><i style="width:${tot / maxC * 100}%"></i></div><span class="mono">${tot}</span></div>`;
   }).join("");
   // oferta abierta
-  const of = P.oferta, ofPais = {};
-  of.forEach(o => { (ofPais[o.pais] = ofPais[o.pais] || []).push(o); });
-  const ofHtml = Object.keys(ofPais).sort((a, b) => a.localeCompare(b, "es")).map(pa => {
-    const L = ofPais[pa], n = L.reduce((a, o) => a + o.n, 0);
-    return `<details class="pz"><summary>${esc(pa)} · ${n} plaza${n > 1 ? "s" : ""}</summary><div class="tw"><table><thead><tr><th>Institución</th><th>Cuerpo</th><th>Especialidad</th><th>Plazas</th><th>Idioma exigido</th></tr></thead><tbody>${L.map(o => `<tr><td style="white-space:normal">${esc(o.nm)}${o.loc && o.loc !== "—" ? `<br><span class="small muted">${esc(o.loc)} · ${esc(o.t)}</span>` : `<br><span class="small muted">${esc(o.t)}</span>`}</td><td>${CUERPO[o.g]}${o.g === "M" ? "" : ""}</td><td style="white-space:normal">${esc(o.e)}</td><td class="mono">${o.n}</td><td>${esc(o.idi || "—")}</td></tr>`).join("")}</tbody></table></div></details>`;
-  }).join("");
+  const of = P.oferta;
+  const ofHtml = ofPaisHtml(of);
   // cobertura
   const cobRows = perf.flatMap(p => [...P.meta.cob[p]].sort((a, b) => b - a).map(y => {
     const nota = [P.meta.parcial[y] && p === "D" ? P.meta.parcial[y] : "", p === "A" && P.meta.notasA[y] ? P.meta.notasA[y] : ""].filter(Boolean).join(" ");
@@ -893,7 +889,7 @@ function vPuestos(secSeg) {
   </section>
   <section class="panel stack"><h2>Cuándo vuelven al concurso</h2>
     ${calend || '<p class="muted">Sin datos.</p>'}
-    <p class="small muted">Cuenta los puestos adjudicados cuyo periodo termina en cada fecha. Si el titular no prorroga, el puesto sale en la convocatoria que se publica en octubre-noviembre del año anterior a su fin (por ejemplo, un periodo hasta agosto de 2028 sale en la 2027-28). Con la permanencia máxima (${P.meta.max.D} cursos para docentes, ${P.meta.max.E} en Escuelas Europeas y ${P.meta.max.A} para asesorías, según las bases de 2026-27) la vuelta es más tarde: la tabla de abajo muestra ambas fechas. Cada fila del BOE repetida se cuenta una vez, por lo que las cifras son un mínimo.</p></section>
+    <p class="small muted">Cuenta los puestos adjudicados cuyo periodo termina en cada fecha. Si el titular no prorroga, el puesto sale en la convocatoria que se publica en octubre-noviembre del año anterior a su fin (por ejemplo, un periodo hasta agosto de 2028 sale en la 2027-28). La permanencia máxima no figura en las bases (remiten a la Orden ECD/531/2003); si se asume la habitual de ${P.meta.max.D} cursos para docentes, ${P.meta.max.E} en Escuelas Europeas y ${P.meta.max.A} para asesorías, la vuelta es más tarde: la tabla de abajo muestra ambas fechas. La convocatoria 2026-27 es la oficial (Anexo I); las siguientes son estimaciones. Cada fila del BOE repetida se cuenta una vez, por lo que las cifras son un mínimo.</p></section>
   <section class="panel stack"><h2>Listado de puestos</h2>
     <div class="grid2">
       <div class="field srch"><label for="pq">Buscar</label><input id="pq" type="search" value="${esc(puF.q)}" placeholder="País, ciudad, centro o especialidad"></div>
@@ -915,8 +911,8 @@ function vPuestos(secSeg) {
     ${list.length > puF.n ? `<div class="row"><button class="btn" id="pu-more">Ver más (${list.length - puF.n} restantes)</button></div>` : ""}
     <p class="small muted">Historial: año de la resolución y periodo (26-28 = de sept. 2026 a ago. 2028; «f» = desde febrero; en rojo, sin cubrir). «Puesto» agrupa las plazas de una misma institución y especialidad; el BOE numera las vacantes de nuevo en cada convocatoria, así que no se puede seguir una plaza concreta, solo su institución y especialidad.</p></section>
   ${perf.includes("D") ? `<section class="panel stack"><h2>Plazas de la convocatoria abierta 2026-27 (personal docente)</h2>
-    <p class="small muted">Anexo I del BOE de 31/10/2026: ${P.meta.totOferta.S} plazas de Secundaria y EOI y ${P.meta.totOferta.M} de Maestros. El anexo usa códigos de especialidad; los he traducido con la tabla estándar y conviene contrastarlos con el Anexo VI. Los códigos de FP y alguno más no pude traducirlos con certeza y figuran como «esp. nnn».</p>${ofHtml}</section>` : ""}
-  ${perf.includes("A") ? `<section class="panel stack"><h2>Convocatoria abierta 2026-27 (asesorías técnicas)</h2><p class="small">19 plazas. No pude leer el anexo con el detalle; según CSIF se reparten entre Alemania, Brasil, Bulgaria, Canadá, Costa de Marfil, EE. UU., Marruecos, Polonia, Portugal y Reino Unido. ${lnk("Texto de la convocatoria en el BOE", "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-22806")}.</p></section>` : ""}
+    <p class="small muted">Anexo I del BOE de 31/10/2026: ${P.meta.totOferta.S} plazas de Secundaria y EOI y ${P.meta.totOferta.M} de Maestros. Se ha leído el anexo completo (111 puestos del BOE) y los códigos de especialidad se han traducido con el Anexo VI de la convocatoria.</p>${ofHtml}</section>` : ""}
+  ${perf.includes("A") ? `<section class="panel stack"><h2>Convocatoria abierta 2026-27 (asesorías técnicas)</h2><p class="small muted">Anexo I del BOE de 31/10/2026: ${P.meta.totOfertaA} plazas. Los códigos de especialidad vienen del Anexo VI.</p>${ofPaisHtmlA(P.ofertaA)}</section>` : ""}
   <section class="panel stack"><h2>Qué años cubre este análisis</h2>
     <div class="tw"><table><thead><tr><th>Perfil</th><th>Resolución</th><th>Publicada en el BOE</th><th>Adjudicadas</th><th>Desiertas</th><th>Observaciones</th><th>Fuente</th></tr></thead><tbody>${cobRows}</tbody></table></div>
     <p class="note">Faltan datos: el anexo de docentes de 2023 y la parte principal del de 2022 no se pudieron leer, y las resoluciones de 2021 y anteriores todavía no están recogidas (la de asesorías de 2021 no incluye la tabla en el texto del BOE). Por eso el historial llega hasta 2022 en asesorías y de forma parcial en docentes. Los datos se han leído de forma automática del texto del BOE: si ves un error, el BOE manda.</p></section>`;
