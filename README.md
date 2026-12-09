@@ -40,3 +40,9 @@ Fechas, cómo solicitar, requisitos, pruebas, vacantes por tipo y destino, y un 
 
 ## Actualización con los PDF oficiales 2026-27
 Las convocatorias de docentes (BOE-A-2026-22807) y asesorías (BOE-A-2026-22806) se han leído íntegras: Anexo I de plazas (134 docentes y 19 asesorías), idiomas, Anexos III y IV y baremo. `puestos.json` (`oferta`, `ofertaA`) y `info.json` (`resumen2`) salen de ahí.
+
+## Oficinas y centros, acceso y novedades automáticas
+- **Oficinas** (`oficinas.json`): directorio por país con enlace a la web oficial. Las webs propias de cada país se completan solas al ejecutarse la actualización.
+- **Novedades** (`novedades.json`): las rellena `scripts/actualizar_oficinas.py`, lanzado cada día por `.github/workflows/actualizar-oficinas.yml` (también a mano desde Actions > "Actualizar oficinas y novedades AEE" > Run workflow).
+- **Fotos**: copia tus imágenes en `img/` y descríbelas en `fotos.json`, por ejemplo `{"fotos":[{"src":"img/rabat.jpg","alt":"Consejería en Rabat","pie":"Rabat"}]}`. Aparecen en la portada.
+- **Acceso**: perfil local guardado en el navegador (sin contraseña ni servidor).

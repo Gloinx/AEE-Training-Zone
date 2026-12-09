@@ -1,0 +1,262 @@
+{
+ "actualizado": null,
+ "indice": "https://www.educacionfpydeportes.gob.es/contenidos/ba/actividad-internacional/oficinas-centro-exterior.html",
+ "paises": [
+  {
+   "pais": "Alemania",
+   "flag": "🇩🇪",
+   "region": "Europa",
+   "web": "https://www.educacionfpydeportes.gob.es/alemania/oficinasycentros.html",
+   "verificado": true,
+   "fuente": "https://www.educacionfpydeportes.gob.es/contenidos/ba/actividad-internacional/oficinas-centro-exterior.html"
+  },
+  {
+   "pais": "Andorra",
+   "flag": "🇦🇩",
+   "region": "Europa",
+   "web": "https://www.educacionfpydeportes.gob.es/andorra/oficinasycentros.html",
+   "verificado": true,
+   "fuente": "https://www.educacionfpydeportes.gob.es/contenidos/ba/actividad-internacional/oficinas-centro-exterior.html"
+  },
+  {
+   "pais": "Austria",
+   "flag": "🇦🇹",
+   "region": "Europa",
+   "web": null,
+   "verificado": false,
+   "fuente": "https://www.educacionfpydeportes.gob.es/contenidos/ba/actividad-internacional/oficinas-centro-exterior.html"
+  },
+  {
+   "pais": "Bulgaria",
+   "flag": "🇧🇬",
+   "region": "Europa",
+   "web": null,
+   "verificado": false,
+   "fuente": "https://www.educacionfpydeportes.gob.es/contenidos/ba/actividad-internacional/oficinas-centro-exterior.html"
+  },
+  {
+   "pais": "Bélgica",
+   "flag": "🇧🇪",
+   "region": "Europa",
+   "web": null,
+   "verificado": false,
+   "fuente": "https://www.educacionfpydeportes.gob.es/contenidos/ba/actividad-internacional/oficinas-centro-exterior.html"
+  },
+  {
+   "pais": "Francia",
+   "flag": "🇫🇷",
+   "region": "Europa",
+   "web": null,
+   "verificado": false,
+   "fuente": "https://www.educacionfpydeportes.gob.es/contenidos/ba/actividad-internacional/oficinas-centro-exterior.html"
+  },
+  {
+   "pais": "Hungría",
+   "flag": "🇭🇺",
+   "region": "Europa",
+   "web": null,
+   "verificado": false,
+   "fuente": "https://www.educacionfpydeportes.gob.es/contenidos/ba/actividad-internacional/oficinas-centro-exterior.html"
+  },
+  {
+   "pais": "Irlanda",
+   "flag": "🇮🇪",
+   "region": "Europa",
+   "web": null,
+   "verificado": false,
+   "fuente": "https://www.educacionfpydeportes.gob.es/contenidos/ba/actividad-internacional/oficinas-centro-exterior.html"
+  },
+  {
+   "pais": "Italia",
+   "flag": "🇮🇹",
+   "region": "Europa",
+   "web": null,
+   "verificado": false,
+   "fuente": "https://www.educacionfpydeportes.gob.es/contenidos/ba/actividad-internacional/oficinas-centro-exterior.html"
+  },
+  {
+   "pais": "Letonia",
+   "flag": "🇱🇻",
+   "region": "Europa",
+   "web": null,
+   "verificado": false,
+   "fuente": "https://www.educacionfpydeportes.gob.es/contenidos/ba/actividad-internacional/oficinas-centro-exterior.html"
+  },
+  {
+   "pais": "Luxemburgo",
+   "flag": "🇱🇺",
+   "region": "Europa",
+   "web": null,
+   "verificado": false,
+   "fuente": "https://www.educacionfpydeportes.gob.es/contenidos/ba/actividad-internacional/oficinas-centro-exterior.html"
+  },
+  {
+   "pais": "Países Bajos",
+   "flag": "🇳🇱",
+   "region": "Europa",
+   "web": null,
+   "verificado": false,
+   "fuente": "https://www.educacionfpydeportes.gob.es/contenidos/ba/actividad-internacional/oficinas-centro-exterior.html"
+  },
+  {
+   "pais": "Polonia",
+   "flag": "🇵🇱",
+   "region": "Europa",
+   "web": null,
+   "verificado": false,
+   "fuente": "https://www.educacionfpydeportes.gob.es/contenidos/ba/actividad-internacional/oficinas-centro-exterior.html"
+  },
+  {
+   "pais": "Portugal",
+   "flag": "🇵🇹",
+   "region": "Europa",
+   "web": null,
+   "verificado": false,
+   "fuente": "https://www.educacionfpydeportes.gob.es/contenidos/ba/actividad-internacional/oficinas-centro-exterior.html"
+  },
+  {
+   "pais": "Reino Unido",
+   "flag": "🇬🇧",
+   "region": "Europa",
+   "web": null,
+   "verificado": false,
+   "fuente": "https://www.educacionfpydeportes.gob.es/contenidos/ba/actividad-internacional/oficinas-centro-exterior.html"
+  },
+  {
+   "pais": "Suecia",
+   "flag": "🇸🇪",
+   "region": "Europa",
+   "web": null,
+   "verificado": false,
+   "fuente": "https://www.educacionfpydeportes.gob.es/contenidos/ba/actividad-internacional/oficinas-centro-exterior.html"
+  },
+  {
+   "pais": "Suiza",
+   "flag": "🇨🇭",
+   "region": "Europa",
+   "web": null,
+   "verificado": false,
+   "fuente": "https://www.educacionfpydeportes.gob.es/contenidos/ba/actividad-internacional/oficinas-centro-exterior.html"
+  },
+  {
+   "pais": "Marruecos",
+   "flag": "🇲🇦",
+   "region": "África",
+   "web": "https://www.educacionfpydeportes.gob.es/marruecos/oficinas-y-centros.html",
+   "verificado": true,
+   "fuente": "https://www.educacionfpydeportes.gob.es/contenidos/ba/actividad-internacional/oficinas-centro-exterior.html"
+  },
+  {
+   "pais": "Costa de Marfil",
+   "flag": "🇨🇮",
+   "region": "África",
+   "web": null,
+   "verificado": false,
+   "fuente": "https://www.educacionfpydeportes.gob.es/contenidos/ba/actividad-internacional/oficinas-centro-exterior.html"
+  },
+  {
+   "pais": "Argentina",
+   "flag": "🇦🇷",
+   "region": "América",
+   "web": null,
+   "verificado": false,
+   "fuente": "https://www.educacionfpydeportes.gob.es/contenidos/ba/actividad-internacional/oficinas-centro-exterior.html"
+  },
+  {
+   "pais": "Brasil",
+   "flag": "🇧🇷",
+   "region": "América",
+   "web": null,
+   "verificado": false,
+   "fuente": "https://www.educacionfpydeportes.gob.es/contenidos/ba/actividad-internacional/oficinas-centro-exterior.html"
+  },
+  {
+   "pais": "Canadá",
+   "flag": "🇨🇦",
+   "region": "América",
+   "web": null,
+   "verificado": false,
+   "fuente": "https://www.educacionfpydeportes.gob.es/contenidos/ba/actividad-internacional/oficinas-centro-exterior.html"
+  },
+  {
+   "pais": "Colombia",
+   "flag": "🇨🇴",
+   "region": "América",
+   "web": null,
+   "verificado": false,
+   "fuente": "https://www.educacionfpydeportes.gob.es/contenidos/ba/actividad-internacional/oficinas-centro-exterior.html"
+  },
+  {
+   "pais": "Estados Unidos",
+   "flag": "🇺🇸",
+   "region": "América",
+   "web": null,
+   "verificado": false,
+   "fuente": "https://www.educacionfpydeportes.gob.es/contenidos/ba/actividad-internacional/oficinas-centro-exterior.html"
+  },
+  {
+   "pais": "México",
+   "flag": "🇲🇽",
+   "region": "América",
+   "web": "https://www.educacionfpydeportes.gob.es/mexico/oficinasycentros.html",
+   "verificado": true,
+   "fuente": "https://www.educacionfpydeportes.gob.es/contenidos/ba/actividad-internacional/oficinas-centro-exterior.html"
+  },
+  {
+   "pais": "Australia",
+   "flag": "🇦🇺",
+   "region": "Asia y Oceanía",
+   "web": null,
+   "verificado": false,
+   "fuente": "https://www.educacionfpydeportes.gob.es/contenidos/ba/actividad-internacional/oficinas-centro-exterior.html"
+  },
+  {
+   "pais": "China",
+   "flag": "🇨🇳",
+   "region": "Asia y Oceanía",
+   "web": null,
+   "verificado": false,
+   "fuente": "https://www.educacionfpydeportes.gob.es/contenidos/ba/actividad-internacional/oficinas-centro-exterior.html"
+  },
+  {
+   "pais": "Emiratos Árabes",
+   "flag": "🇦🇪",
+   "region": "Asia y Oceanía",
+   "web": null,
+   "verificado": false,
+   "fuente": "https://www.educacionfpydeportes.gob.es/contenidos/ba/actividad-internacional/oficinas-centro-exterior.html"
+  },
+  {
+   "pais": "Filipinas",
+   "flag": "🇵🇭",
+   "region": "Asia y Oceanía",
+   "web": "https://www.educacionfpydeportes.gob.es/filipinas/oficinas-centros.html",
+   "verificado": true,
+   "fuente": "https://www.educacionfpydeportes.gob.es/contenidos/ba/actividad-internacional/oficinas-centro-exterior.html"
+  },
+  {
+   "pais": "India",
+   "flag": "🇮🇳",
+   "region": "Asia y Oceanía",
+   "web": null,
+   "verificado": false,
+   "fuente": "https://www.educacionfpydeportes.gob.es/contenidos/ba/actividad-internacional/oficinas-centro-exterior.html"
+  },
+  {
+   "pais": "Nueva Zelanda",
+   "flag": "🇳🇿",
+   "region": "Asia y Oceanía",
+   "web": "https://www.educacionfpydeportes.gob.es/nuevazelanda/oficinasycentros.html",
+   "verificado": true,
+   "fuente": "https://www.educacionfpydeportes.gob.es/contenidos/ba/actividad-internacional/oficinas-centro-exterior.html"
+  },
+  {
+   "pais": "Tailandia",
+   "flag": "🇹🇭",
+   "region": "Asia y Oceanía",
+   "web": null,
+   "verificado": false,
+   "fuente": "https://www.educacionfpydeportes.gob.es/contenidos/ba/actividad-internacional/oficinas-centro-exterior.html"
+  }
+ ]
+}

@@ -108,6 +108,7 @@ ol.steps{padding-left:1.3em;display:flex;flex-direction:column;gap:6px}
 details.qm{display:inline-block;vertical-align:middle;margin:0 0 3px 2px} details.qm>summary{list-style:none;cursor:pointer;display:inline-flex} details.qm>summary::-webkit-details-marker{display:none}
 details.qm[open]{display:block;margin-top:4px} .qmsg{font-size:.8rem;line-height:1.4;border-left:3px solid #b91c1c;padding:4px 8px;margin-top:4px;max-width:34ch;white-space:normal;color:var(--ink)}
 .pu-help{border:1px solid var(--line-strong);border-radius:8px;padding:12px 14px;background:var(--surface);font-size:.86rem;line-height:1.5}
+.thb{font:inherit;font-weight:700;color:inherit;background:none;border:0;padding:2px 4px;margin:-2px -4px;border-radius:4px;cursor:pointer;text-align:left}.thb:hover{background:var(--accent-soft)}.thb[aria-pressed="true"]{color:var(--accent);background:var(--accent-soft)}.thb:focus-visible{outline:2px solid var(--accent)}
 .pu-help[hidden]{display:none} .pu-help .sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
 th .qc{margin-left:4px}
 details.pz{border-top:1px solid var(--line);padding:8px 0} details.pz summary{cursor:pointer;font-weight:600}
@@ -183,10 +184,29 @@ input[type=search],input[type=file]{border:1px solid var(--line-strong);backgrou
 .ent{padding:10px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
 .ent:first-child{border-top:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.hero2{position:relative;overflow:hidden;border-radius:12px;color:#fff;padding:26px 22px;background:linear-gradient(135deg,#14306e 0%,#1F4FD1 55%,#3b82f6 100%);min-height:190px}
+.hero2 h1{color:#fff;max-width:20ch} .hero2 p{color:#dbe7ff;max-width:52ch;margin-top:6px} .hero2 .eyebrow{color:#bcd0ff}
+.hero2 svg.art{position:absolute;right:-10px;bottom:-14px;width:min(52%,360px);opacity:.9;pointer-events:none}
+.hero2 .btn{border-color:#fff;background:#fff;color:#14306e} .hero2 .btn.ghost{background:transparent;color:#fff}
+@media(max-width:560px){.hero2 svg.art{opacity:.25;width:80%}}
+.gal{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:10px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}
+.gal figure{margin:0;scroll-snap-align:start;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--surface)}
+.gal img{display:block;width:100%;height:150px;object-fit:cover} .gal figcaption{font-size:.78rem;color:var(--muted);padding:6px 8px}
+.gal .ph{height:150px;display:flex;align-items:center;justify-content:center;font-size:2.2rem;background:var(--accent-soft)}
+.ofg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.ofc{border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden;display:flex;flex-direction:column}
+.ofc .cab{padding:12px 14px;display:flex;align-items:center;gap:10px;background:var(--accent-soft)} .ofc .cab .fl{font-size:1.9rem;line-height:1}
+.ofc .cu{padding:10px 14px;display:flex;flex-direction:column;gap:6px;font-size:.85rem;flex:1}
+.nvl{list-style:none;margin:0;padding:0} .nvl li{padding:8px 0;border-top:1px solid var(--line);font-size:.88rem} .nvl li:first-child{border-top:0}
+.acc{display:flex;align-items:center;gap:8px;font-size:.82rem}
+.acc .av{width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+.auth{max-width:440px;margin:18px auto} .auth form{display:flex;flex-direction:column;gap:10px} .auth input[type=text],.auth input[type=email]{width:100%}
 </style>
 
 <header class="top"><div class="bar">
   <div class="brand"><b>Simulacros Acción Exterior</b><span class="small muted" id="subtitle">Cargando banco de preguntas…</span></div>
+  <div class="acc" id="acc"></div>
   <nav class="tabs" id="tabs" aria-label="Secciones"></nav>
 </div></header>
 <div class="wrap"><main id="app" aria-live="polite"></main></div>
@@ -203,7 +223,9 @@ const DEFAULTS = {
   asesores: { n: 50, min: 60 },
   ambos: { n: 40, min: 60 }
 };
-let BANK = [], BY = {}, EXAMS = [], STATS = null, INFO = null, PUESTOS = null;
+let BANK = [], BY = {}, EXAMS = [], STATS = null, INFO = null, PUESTOS = null, OFIC = null, NOVED = null, FOTOS = [];
+const LSP = "simulacros-perfil-v1";
+let OF = { q: "", reg: "" };
 let S = { perfil: "docentes", hist: [], stats: {}, cfg: { pen: 0.2 } };
 let view = "inicio", run = null, timerId = null, simCfg = null, praCfg = null;
 
@@ -223,17 +245,23 @@ async function init() {
     return;
   }
   try { const [a, b] = await Promise.all([fetch("stats.json"), fetch("info.json")]); STATS = await a.json(); INFO = await b.json(); } catch (e) { STATS = null; INFO = null; }
-  try { PUESTOS = await (await fetch("puestos.json")).json(); } catch (e) { PUESTOS = null; }
+  try { PUESTOS = await (await fetch("puestos.json", { cache: "no-cache" })).json(); } catch (e) { PUESTOS = null; }
+  if (PUESTOS && !(PUESTOS.ofertaA && PUESTOS.meta && PUESTOS.meta.curPuestos && PUESTOS.rows && PUESTOS.rows.length && PUESTOS.rows.every(r => r.niv && r.es))) { PUESTOS = null; PUESTOS_VIEJO = true; }
+  if (INFO && !INFO.resumen2) INFO_VIEJO = true;
+  try { OFIC = await (await fetch("oficinas.json", { cache: "no-cache" })).json(); } catch (e) { OFIC = null; }
+  try { NOVED = await (await fetch("novedades.json", { cache: "no-cache" })).json(); } catch (e) { NOVED = null; }
+  try { FOTOS = (await (await fetch("fotos.json", { cache: "no-cache" })).json()).fotos || []; } catch (e) { FOTOS = []; }
   BANK.forEach(q => BY[q.id] = q);
   const seen = {};
   BANK.forEach(q => { (seen[q.exam] = seen[q.exam] || { id: q.exam, perfil: q.perfil, conv: q.conv, year: q.year, main: 0, res: 0 })[q.sec === "main" ? "main" : "res"]++; });
   EXAMS = Object.values(seen).sort((a, b) => b.year - a.year || a.perfil.localeCompare(b.perfil));
   $("#subtitle").textContent = `${BANK.length} preguntas oficiales · ${EXAMS.length} convocatorias`;
-  go("inicio");
+  renderAcc();
+  if (!getPerfil() && !sessionStorage.getItem("simulacros-invitado")) go("acceso"); else go("inicio");
 }
 
 /* ---------- navegación ---------- */
-const TABS = [["inicio", "Inicio"], ["simulacro", "Simulacro"], ["practica", "Práctica"], ["falladas", "Falladas"], ["progreso", "Progreso"], ["convocatorias", "Convocatorias"], ["estadisticas", "Estadísticas"], ["normativa", "Normativa"]];
+const TABS = [["inicio", "Inicio"], ["simulacro", "Simulacro"], ["practica", "Práctica"], ["falladas", "Falladas"], ["progreso", "Progreso"], ["convocatorias", "Convocatorias"], ["oficinas", "Oficinas"], ["estadisticas", "Estadísticas"], ["normativa", "Normativa"]];
 function renderTabs() {
   $("#tabs").innerHTML = TABS.map(([k, l]) => `<button data-go="${k}" ${view === k || (run && k === run.tab) ? 'aria-current="page"' : ""}>${l}${k === "falladas" ? ` <span class="mono small muted">${failedIds().length}</span>` : ""}</button>`).join("");
 }
@@ -253,9 +281,86 @@ function confirmLeave() {
 function go(v) {
   view = v; run = run && run.done ? null : run; stopTimer(); leaveAsked = false;
   renderTabs();
-  ({ inicio: vInicio, simulacro: vSimulacro, practica: vPractica, falladas: vFalladas, progreso: vProgreso, convocatorias: vConvocatorias, estadisticas: vEstadisticas, normativa: vNormativa }[v])();
+  ({ inicio: vInicio, simulacro: vSimulacro, practica: vPractica, falladas: vFalladas, progreso: vProgreso, convocatorias: vConvocatorias, oficinas: vOficinas, acceso: vAcceso, estadisticas: vEstadisticas, normativa: vNormativa }[v])();
   window.scrollTo(0, 0);
 }
+
+
+/* ---------- acceso local ---------- */
+/* Acceso local: guarda el perfil en este navegador (sin servidor). Para cuentas reales
+   sincronizadas entre dispositivos habría que conectar un servicio como Supabase o Firebase. */
+function getPerfil() { try { return JSON.parse(localStorage.getItem(LSP)); } catch (e) { return null; } }
+function setPerfil(p) { try { localStorage.setItem(LSP, JSON.stringify(p)); } catch (e) {} }
+function renderAcc() {
+  const p = getPerfil(), el = $("#acc"); if (!el) return;
+  el.innerHTML = p ? `<span class="av" aria-hidden="true">${esc(p.nombre.trim().charAt(0).toUpperCase())}</span><span>${esc(p.nombre)}</span><button class="btn" id="acc-out">Salir</button>`
+    : `<button class="btn" data-go="acceso">Entrar</button>`;
+}
+function vAcceso() {
+  const modo = vAcceso.modo || "alta";
+  $("#app").innerHTML = `<section class="panel auth stack">
+    <span class="eyebrow">Acción Educativa en el Exterior</span><h1>${modo === "alta" ? "Crea tu perfil" : "Entrar"}</h1>
+    <div class="seg" role="group" aria-label="Modo"><button data-amodo="alta" aria-pressed="${modo === "alta"}">Crear perfil</button><button data-amodo="entrar" aria-pressed="${modo === "entrar"}">Ya tengo perfil</button></div>
+    <form id="auth-f" novalidate>
+      ${modo === "alta" ? `<div class="field"><label for="a-n">Nombre</label><input type="text" id="a-n" autocomplete="name" required></div>` : ""}
+      <div class="field"><label for="a-e">Correo electrónico</label><input type="email" id="a-e" autocomplete="email" required></div>
+      ${modo === "alta" ? `<div class="field"><label for="a-p">Perfil que preparas</label><select id="a-p">${Object.entries(PERFIL).map(([k, l]) => `<option value="${k}" ${S.perfil === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>` : ""}
+      <p class="small" id="a-err" role="alert" style="color:var(--ko)" hidden></p>
+      <button class="btn primary" type="submit">${modo === "alta" ? "Crear perfil" : "Entrar"}</button>
+    </form>
+    <p class="small muted">El perfil se guarda solo en este navegador, junto con tu progreso. No hay contraseña ni servidor: no sirve para proteger el acceso ni sincroniza entre dispositivos.</p>
+    <button class="btn" id="a-inv">Continuar como invitado</button>
+  </section>`;
+}
+document.addEventListener("click", e => {
+  const m = e.target.closest("[data-amodo]"); if (m) { vAcceso.modo = m.dataset.amodo; vAcceso(); return; }
+  if (e.target.id === "a-inv") { try { sessionStorage.setItem("simulacros-invitado", "1"); } catch (x) {} go("inicio"); }
+  if (e.target.id === "acc-out") { try { localStorage.removeItem(LSP); } catch (x) {} renderAcc(); go("acceso"); }
+});
+document.addEventListener("submit", e => {
+  if (e.target.id !== "auth-f") return; e.preventDefault();
+  const modo = vAcceso.modo || "alta", em = $("#a-e").value.trim().toLowerCase(), err = $("#a-err"), bad = t => { err.textContent = t; err.hidden = false; };
+  if (!/^\S+@\S+\.\S+$/.test(em)) return bad("Escribe un correo válido.");
+  let lista = []; try { lista = JSON.parse(localStorage.getItem(LSP + "-lista")) || []; } catch (x) {}
+  if (modo === "alta") {
+    const n = $("#a-n").value.trim(); if (!n) return bad("Escribe tu nombre.");
+    const p = { nombre: n, email: em, perfil: $("#a-p").value, alta: new Date().toISOString().slice(0, 10) };
+    lista = lista.filter(x => x.email !== em).concat(p); try { localStorage.setItem(LSP + "-lista", JSON.stringify(lista)); } catch (x) {}
+    setPerfil(p); S.perfil = p.perfil; save();
+  } else {
+    const p = lista.find(x => x.email === em); if (!p) return bad("No hay ningún perfil con ese correo en este navegador. Crea uno nuevo.");
+    setPerfil(p); S.perfil = p.perfil; save();
+  }
+  renderAcc(); go("inicio");
+});
+
+/* ---------- oficinas y centros ---------- */
+const diaTxt = d => { try { return new Date(d + "T12:00:00").toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" }); } catch (e) { return d; } };
+function vOficinas() {
+  if (!OFIC) { $("#app").innerHTML = `<section class="panel"><p class="muted">No se han podido cargar las oficinas (oficinas.json). Recarga la página.</p></section>`; return; }
+  const plz = {}; if (PUESTOS && PUESTOS.rows) { const ip = {}; PUESTOS.inst.forEach(x => ip[x.p + "|" + x.i] = x.pais); PUESTOS.rows.forEach(r => { if (r.cur) { const k = ip[r.p + "|" + r.i] || ""; plz[k] = (plz[k] || 0) + r.cur.n; } }); }
+  const q = OF.q.toLowerCase(), regs = [...new Set(OFIC.paises.map(p => p.region))];
+  const lista = OFIC.paises.filter(p => (!OF.reg || p.region === OF.reg) && (!q || p.pais.toLowerCase().includes(q)));
+  const nov = (NOVED && NOVED.items) || [];
+  $("#app").innerHTML = `
+  <section class="stack"><div><span class="eyebrow">Red en el exterior</span><h1>Oficinas y centros</h1>
+    <p class="muted" style="max-width:62ch">Consejerías, asesorías y centros de la Acción Educativa en el Exterior, con el acceso a la web oficial de cada país. Fuente: <a href="${esc(OFIC.indice)}" target="_blank" rel="noopener">directorio del Ministerio</a>.</p></div></section>
+  <section class="panel stack"><h2>Novedades y actividades</h2>
+    ${nov.length ? `<ul class="nvl">${nov.slice(0, 12).map(n => `<li><b>${esc(n.pais)}</b> · <a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.titulo)}</a> <span class="small muted">detectado el ${diaTxt(n.detectado)}</span></li>`).join("")}</ul>`
+      : `<p class="muted">Aún no hay novedades. Se rellenan solas cuando se ejecuta la actualización diaria de GitHub Actions.</p>`}
+    <p class="small muted">${OFIC.actualizado ? `Última actualización automática: ${diaTxt(OFIC.actualizado)}. ` : ""}Se listan los enlaces que aparecen en las webs oficiales; la fecha es la de detección, no la de publicación.</p></section>
+  <section class="panel stack"><div class="filters" style="display:flex;gap:10px;flex-wrap:wrap">
+    <div class="field"><label for="of-r">Zona</label><select id="of-r"><option value="">Todas</option>${regs.map(r => `<option ${OF.reg === r ? "selected" : ""}>${esc(r)}</option>`).join("")}</select></div>
+    <div class="field srch"><label for="of-q">Buscar país</label><input type="text" id="of-q" value="${esc(OF.q)}" placeholder="Brasil, Marruecos…"></div></div>
+    <p class="small muted" aria-live="polite">${lista.length} países</p>
+    <div class="ofg">${lista.map(p => `<article class="ofc"><div class="cab"><span class="fl" aria-hidden="true">${p.flag}</span><div><b>${esc(p.pais)}</b><div class="small muted">${esc(p.region)}</div></div></div>
+      <div class="cu">${plz[p.pais] ? `<span class="pill ok">${plz[p.pais]} plazas en 2026-27</span>` : `<span class="small muted">Sin plazas en la convocatoria 2026-27</span>`}
+      <a class="btn" href="${esc(p.web || OFIC.indice)}" target="_blank" rel="noopener">${p.web ? "Web de la oficina" : "Directorio oficial"} ↗</a>
+      ${p.web ? "" : `<span class="small muted">Se enlazará su web propia cuando la actualización la detecte.</span>`}
+      <a class="small" href="#" data-gopais="${esc(p.pais)}">Ver puestos y plazas de ${esc(p.pais)}</a></div></article>`).join("") || '<p class="muted">Sin resultados.</p>'}</div></section>`;
+}
+document.addEventListener("input", e => { if (e.target.id === "of-q") { OF.q = e.target.value; const c = e.target.selectionStart; vOficinas(); const f = $("#of-q"); f.focus(); f.setSelectionRange(c, c); } });
+document.addEventListener("change", e => { if (e.target.id === "of-r") { OF.reg = e.target.value; vOficinas(); } });
 
 /* ---------- banco ---------- */
 const pool = (p = S.perfil) => BANK.filter(q => p === "ambos" || q.perfil === p);
@@ -276,12 +381,15 @@ function vInicio() {
   const p = pool();
   const att = S.hist.length;
   $("#app").innerHTML = `
-  <section class="hero stack">
+  <section class="hero2 stack">
+    <svg class="art" viewBox="0 0 360 200" aria-hidden="true"><g fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"><circle cx="230" cy="110" r="84"/><ellipse cx="230" cy="110" rx="84" ry="30"/><ellipse cx="230" cy="110" rx="32" ry="84"/><path d="M146 110h168"/></g><g fill="#fff"><circle cx="196" cy="72" r="5"/><circle cx="262" cy="92" r="5"/><circle cx="214" cy="140" r="5"/><circle cx="284" cy="130" r="4"/><circle cx="170" cy="118" r="4"/></g><g stroke="#fff" stroke-opacity=".7" stroke-width="1.2" fill="none"><path d="M196 72 262 92 284 130 214 140 170 118Z"/></g><g transform="translate(40 120)"><rect width="74" height="12" rx="2" fill="#fff" fill-opacity=".9"/><rect y="14" width="86" height="12" rx="2" fill="#fff" fill-opacity=".7" transform="translate(-6 0)"/><rect y="28" width="70" height="12" rx="2" fill="#fff" fill-opacity=".9"/></g></svg>
     <div><span class="eyebrow">Acción Educativa en el Exterior</span>
-    <h1>Entrena el cuestionario con las preguntas oficiales</h1>
-    <p>Cada pregunta se corrige con la plantilla de respuestas publicada por la convocatoria de la que procede. Al terminar ves la fuente exacta de cada corrección para poder contrastarla.</p></div>
+    <h1>Prepara la oposición con las preguntas oficiales</h1>
+    <p>Corrección con la plantilla oficial de cada convocatoria, estadísticas, puestos y plazas, y la red de oficinas y centros en el exterior.</p></div>
+    <div class="row"><button class="btn" data-go="simulacro">Simulacro cronometrado</button><button class="btn ghost" data-go="oficinas">Oficinas y centros</button></div>
     <div class="row">${perfilSeg()}</div>
   </section>
+  ${FOTOS.length ? `<section class="gal" aria-label="Galería">${FOTOS.map(f => `<figure><img src="${esc(f.src)}" alt="${esc(f.alt || "")}" loading="lazy"><figcaption>${esc(f.pie || "")}</figcaption></figure>`).join("")}</section>` : ""}
   <section class="stats">
     <div class="stat"><b>${p.length}</b><span class="small muted">preguntas en el banco</span></div>
     <div class="stat"><b>${new Set(p.map(q => q.bloque)).size}</b><span class="small muted">normas y bloques</span></div>
@@ -733,7 +841,7 @@ const ofPaisHtmlA = of => { const byP = {}; of.forEach(o => (byP[o.pais] = byP[o
 function vacantesHtml(pf, R2) {
   const P = PUESTOS;
   let h = `<ul class="clean">${R2.destino.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
-  if (!P) return h + `<p class="muted">No se ha podido cargar el detalle de plazas (puestos.json).</p>`;
+  if (!P) return h + `<p class="muted">${PUESTOS_VIEJO ? "El archivo puestos.json de la web es de una versión anterior y no coincide con index.html: súbelo de nuevo (sobrescribiendo) y recarga con Ctrl+F5." : "No se ha podido cargar el detalle de plazas (puestos.json)."}</p>`;
   const go = `<p class="small muted">El detalle de cada puesto, su historial y cuándo vuelve al concurso está en <a href="#" data-gopu="1">Estadísticas · Puestos y plazas</a>.</p>`;
   if (pf === "docentes") {
     const of = P.oferta, tipos = [["Centro", "Centros (titularidad del Estado o mixta)"], ["Sección", "Secciones españolas en centros extranjeros"], ["Escuela Europea", "Escuelas Europeas"], ["ALCE", "Agrupaciones y aulas de lengua y cultura españolas"]];
@@ -754,7 +862,7 @@ function vacantesHtml(pf, R2) {
 }
 function resumenHtml(pf) {
   const R2 = INFO.resumen2 && INFO.resumen2[pf];
-  if (!R2) return `<p class="muted">Sin datos.</p>`;
+  if (!R2) return `<p class="muted">${INFO_VIEJO ? "El archivo info.json de la web es de una versión anterior: súbelo de nuevo (sobrescribiendo) y recarga con Ctrl+F5." : "Sin datos."}</p>`;
   const P = R2.pruebas;
   const secs = [["fechas", "Fechas"], ["solicitud", "Cómo solicitar"], ["req", "Requisitos"], ["pruebas", "Pruebas"], ["vac", "Vacantes"], ["bar", "Checklist del baremo"]];
   const sec = (id, t, inner) => `<section class="panel stack" id="rs-${id}"><h2>${t}</h2>${inner}</section>`;
@@ -786,7 +894,7 @@ document.addEventListener("input", e => {
 });
 
 /* ---------- estadísticas ---------- */
-let stSec = "preguntas", puF = { q: "", pais: "", tipo: "", est: "", rm: "", niv: "", esp: "", n: 60 };
+let stSec = "preguntas", puF = { q: "", pais: "", tipo: "", est: "", rm: "", niv: "", esp: "", ord: "", desde: "", n: 60 };
 function vEstadisticas() {
   if (!STATS) { $("#app").innerHTML = noData(); return; }
   const secSeg = `<div class="seg" role="group" aria-label="Sección">${[["preguntas", "Preguntas y normativa"], ["puestos", "Puestos y plazas"]].map(([k, l]) => `<button data-stsec="${k}" aria-pressed="${stSec === k}">${l}</button>`).join("")}</div>`;
@@ -841,10 +949,10 @@ const CUERPO = { S: "Secundaria y FP", I: "EOI", M: "Maestros" };
 const EST_ORD = { vigente: 0, desierta: 1, finalizado: 2, nuevo: 3 };
 const NIV_LBL = { ES: "Profesorado de Secundaria (ESO y Bachillerato)", FP: "Profesorado de FP", M: "Maestros", EOI: "Escuelas Oficiales de Idiomas", INS: "Inspección de Educación" };
 const convLbl = y => `${+y - 1}-${String(y).slice(2)}`;
-let puHelp = false;
+let puHelp = false, PUESTOS_VIEJO = false, INFO_VIEJO = false;
 function vPuestos(secSeg) {
   const P = PUESTOS;
-  if (!P) { $("#app").innerHTML = `<section class="stack"><div class="row">${secSeg}</div></section>` + noData(); return; }
+  if (!P) { $("#app").innerHTML = `<section class="stack"><div class="row">${secSeg}</div></section>` + (PUESTOS_VIEJO ? `<div class="panel"><h2>Archivos desincronizados</h2><p class="muted">El archivo <b>puestos.json</b> publicado es de una versión anterior y no coincide con este <b>index.html</b>. Sube de nuevo <b>puestos.json</b> (sobrescribiendo el existente), espera a que termine GitHub Actions y recarga con Ctrl+F5.</p></div>` : noData()); return; }
   const perf = S.perfil === "ambos" ? ["D", "A"] : [S.perfil === "docentes" ? "D" : "A"];
   const nomPerf = { D: "Personal docente", A: "Asesoría técnica" };
   const inst = {}; P.inst.forEach(i => inst[i.p + i.i] = i);
@@ -863,7 +971,18 @@ function vPuestos(secSeg) {
     if (puF.rm && !(r.rmin || []).includes(puF.rm)) return false;
     if (q && !(`${n.pais} ${n.loc} ${n.n} ${pos(r)}`.toLowerCase().includes(q))) return false;
     return true;
-  }).sort((a, b) => ((a.cur ? 0 : 1) - (b.cur ? 0 : 1)) || (EST_ORD[a.est] - EST_ORD[b.est]) || ((a.rmin || ["9999"])[0].localeCompare((b.rmin || ["9999"])[0])) || inst[a.p + a.i].pais.localeCompare(inst[b.p + b.i].pais, "es") || inst[a.p + a.i].n.localeCompare(inst[b.p + b.i].n, "es") || a.e.localeCompare(b.e, "es"));
+  });
+  const baseCmp = (a, b) => ((a.cur ? 0 : 1) - (b.cur ? 0 : 1)) || (EST_ORD[a.est] - EST_ORD[b.est]) || ((a.rmin || ["9999"])[0].localeCompare((b.rmin || ["9999"])[0])) || inst[a.p + a.i].pais.localeCompare(inst[b.p + b.i].pais, "es") || inst[a.p + a.i].n.localeCompare(inst[b.p + b.i].n, "es") || a.e.localeCompare(b.e, "es");
+  const grp = r => r.cur ? 0 : r.est === "desierta" ? 3 : r.est === "nuevo" ? 2 : 1;   // verde, azules, sin historial, rojas
+  const iN = r => inst[r.p + r.i];
+  const ordCmp = {
+    pos: (a, b) => pos(a).localeCompare(pos(b), "es"),
+    inst: (a, b) => iN(a).n.localeCompare(iN(b).n, "es") || iN(a).loc.localeCompare(iN(b).loc, "es") || iN(a).pais.localeCompare(iN(b).pais, "es"),
+    hist: (a, b) => (grp(a) - grp(b)) || (grp(a) === 1 ? ((a.rmin || ["9999"])[0].localeCompare((b.rmin || ["9999"])[0]) || String([].concat(a.fin || "")[0]).localeCompare(String([].concat(b.fin || "")[0]))) : 0)
+  }[puF.ord];
+  if (ordCmp) list.sort((a, b) => ordCmp(a, b) || baseCmp(a, b)); else list.sort(baseCmp);
+  const ORD_TXT = { pos: "tipo de puesto", inst: "institución, ciudad y país", hist: "historial (convocatoria abierta, azules por próxima vuelta, rojas al final)" };
+  const ordBtn = (k, l) => `<button class="thb" data-ord="${k}" aria-pressed="${puF.ord === k}" title="Ordenar por ${ORD_TXT[k]}">${l}<span aria-hidden="true">${puF.ord === k ? " ▲" : " ↕"}</span></button>`;
   const vigentes = all.filter(r => r.est === "vigente").length;
   const nivs = ["ES", "FP", "M", "EOI", "INS"].filter(k => all.some(r => r.niv.includes(k)));
   if (puF.niv && !nivs.includes(puF.niv)) { puF.niv = ""; puF.esp = ""; }
@@ -931,7 +1050,7 @@ function vPuestos(secSeg) {
   <section class="panel stack"><h2>Cuándo vuelven al concurso</h2>
     ${calend || '<p class="muted">Sin datos.</p>'}
     <p class="small muted">Cuenta los puestos adjudicados cuyo periodo termina en cada fecha. Si el titular no prorroga, el puesto sale en la convocatoria que se publica en octubre-noviembre del año anterior a su fin (por ejemplo, un periodo hasta agosto de 2028 sale en la 2027-28). La permanencia máxima no figura en las bases (remiten a la Orden ECD/531/2003); si se asume la habitual de ${P.meta.max.D} cursos para docentes, ${P.meta.max.E} en Escuelas Europeas y ${P.meta.max.A} para asesorías, la vuelta es más tarde: la tabla de abajo muestra ambas fechas. La convocatoria 2026-27 es la oficial (Anexo I); las siguientes son estimaciones. Cada fila del BOE repetida se cuenta una vez, por lo que las cifras son un mínimo.</p></section>
-  <section class="panel stack"><h2>Listado de puestos</h2>
+  <section class="panel stack"><h2>Listado de puestos${puF.pais && puF.desde === "oficinas" ? ` · ${esc(puF.pais)}` : ""}</h2>${puF.desde === "oficinas" ? `<div><button class="btn" id="pu-volver">← Volver a Oficinas</button></div>` : ""}
     <div class="grid2">
       <div class="field"><label for="pn">Nivel educativo</label><select id="pn" aria-label="Nivel educativo"><option value="">Todos los niveles</option>${nivs.map(k => `<option value="${k}" ${puF.niv === k ? "selected" : ""}>${NIV_LBL[k]}</option>`).join("")}</select></div>
       <div class="field"><label for="ps">Especialidad</label><select id="ps" aria-label="Especialidad" ${puF.niv ? "" : "disabled"}><option value="">${puF.niv ? "Todas las especialidades" : "Elige antes un nivel"}</option>${espOpts.map(o => `<option value="${esc(o)}" ${o === puF.esp ? "selected" : ""}>${esc(o)} (${espCnt[o]})</option>`).join("")}</select></div>
@@ -941,7 +1060,7 @@ function vPuestos(secSeg) {
       <div class="field"><label for="pe">Estado</label><select id="pe"><option value="">Todos</option>${[["cur", "En la convocatoria en curso (2026-27)"], ["vigente", "Periodo vigente"], ["desierta", "Quedó sin cubrir"], ["finalizado", "Periodo terminado"], ["nuevo", "Sin historial en los concursos leídos"]].map(([k, l]) => `<option value="${k}" ${puF.est === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>
       <div class="field"><label for="pr">Vuelve en</label>${sel("pr", rmOpts, puF.rm, "Cualquier convocatoria")}</div>
     </div>
-    <p class="small muted" aria-live="polite">${list.length} de ${all.length} puestos. Orden: primero los que vuelven antes.</p>
+    <p class="small muted" aria-live="polite">${list.length} de ${all.length} puestos. ${puF.ord ? "Ordenado por " + ORD_TXT[puF.ord] + " (pulsa de nuevo la columna para quitar el orden)." : "Orden: primero los que vuelven antes."}</p>
     <div class="pu-help" id="pu-help" role="note" ${puHelp ? "" : "hidden"}>
       <b>Cómo leer la columna «Historial»</b>
       <p>Cada etiqueta es una convocatoria en la que ese puesto salió. Las convocatorias se publican en otoño, se resuelven en mayo y las plazas se ocupan desde septiembre del segundo año (la «2025-26» se resolvió en mayo de 2026).</p>
@@ -950,7 +1069,7 @@ function vPuestos(secSeg) {
       <span class="sw" style="background:#1e3a8a"></span><span class="sw" style="background:#2563eb"></span><span class="sw" style="background:#60a5fa"></span><span class="sw" style="background:#93c5fd"></span><span class="sw" style="background:#bfdbfe"></span><b>Azul</b>: convocatoria anterior en la que se adjudicó; cuanto más oscuro, más reciente.</p>
       <p>Detrás de cada convocatoria azul va el periodo adjudicado: «26-28» es de septiembre de 2026 a agosto de 2028 y «f27-29», de febrero de 2027 a enero de 2029. Solo constan las convocatorias que he podido leer (docentes: 2021-22 parcial, 2023-24, 2024-25 y 2025-26; asesorías: de 2021-22 a 2025-26), así que un puesto sin etiqueta azul pudo cubrirse antes.</p>
     </div>
-    <div class="tw"><table><thead><tr><th class="nm">Posición</th><th>Institución</th><th>Historial <button class="qc" id="pu-helpbtn" aria-expanded="${puHelp}" aria-controls="pu-help" aria-label="Cómo leer la columna Historial">?</button></th><th>Se cubrió</th><th>Fin del periodo</th><th>Vuelve al concurso (si no prorroga)</th><th>Límite de permanencia</th></tr></thead>
+    <div class="tw"><table><thead><tr><th class="nm">${ordBtn("pos", "Posición")}</th><th>${ordBtn("inst", "Institución")}</th><th>${ordBtn("hist", "Historial")} <button class="qc" id="pu-helpbtn" aria-expanded="${puHelp}" aria-controls="pu-help" aria-label="Cómo leer la columna Historial">?</button></th><th>Se cubrió</th><th>Fin del periodo</th><th>Vuelve al concurso (si no prorroga)</th><th>Límite de permanencia</th></tr></thead>
     <tbody>${shown.map(r => { const n = inst[r.p + r.i]; return `<tr>
       <td class="nm"><b>${esc(pos(r))}</b><br><span class="small muted">${nomPerf[r.p]}</span></td>
       <td style="white-space:normal;min-width:200px">${esc(n.n)}<br><span class="small muted">${n.loc && n.loc !== "—" ? esc(n.loc) + ", " : ""}${esc(n.pais)} · ${esc(n.t)}</span></td>
@@ -971,6 +1090,11 @@ function vPuestos(secSeg) {
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-stsec]"); if (b) { stSec = b.dataset.stsec; vEstadisticas(); window.scrollTo(0, 0); return; }
   if (e.target.id === "pu-more") { puF.n += 80; vEstadisticas(); }
+  const ob = e.target.closest("[data-ord]"); if (ob) { puF.ord = puF.ord === ob.dataset.ord ? "" : ob.dataset.ord; puF.n = 60; vEstadisticas(); const f = document.querySelector(`[data-ord="${ob.dataset.ord}"]`); if (f) f.focus(); return; }
+  const gp = e.target.closest("[data-gopais]"); if (gp) { e.preventDefault(); const pa = gp.dataset.gopais; puF = { q: "", pais: pa, tipo: "", est: "", rm: "", niv: "", esp: "", ord: "", desde: "oficinas", n: 60 };
+    if (PUESTOS && !PUESTOS.rows.some(r => (S.perfil === "ambos" || r.p === (S.perfil === "docentes" ? "D" : "A")) && PUESTOS.inst.find(x => x.p === r.p && x.i === r.i).pais === pa)) { S.perfil = "ambos"; save(); }
+    stSec = "puestos"; go("estadisticas"); return; }
+  if (e.target.id === "pu-volver") { puF.desde = ""; go("oficinas"); return; }
   const hb = e.target.closest("#pu-helpbtn"); if (hb) { puHelp = !puHelp; const pn = $("#pu-help"); pn.hidden = !puHelp; hb.setAttribute("aria-expanded", puHelp); if (puHelp) pn.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
 });
 document.addEventListener("change", e => {
