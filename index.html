@@ -203,6 +203,7 @@ input[type=search],input[type=file]{border:1px solid var(--line-strong);backgrou
 .acc .av{width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:inline-flex;align-items:center;justify-content:center;font-weight:700}
 .auth{max-width:440px;margin:18px auto} .auth form{display:flex;flex-direction:column;gap:10px} .auth input[type=text],.auth input[type=email]{width:100%}
 .mapa{position:relative;width:100%;height:480px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}.mapa iframe{width:100%;height:100%;border:0;display:block}@media(max-width:560px){.mapa{height:360px}}
+.ult{display:block;line-height:1.5;border-left:3px solid var(--line-strong);padding-left:8px}
 </style>
 
 <header class="top"><div class="bar">
@@ -336,10 +337,19 @@ document.addEventListener("submit", e => {
 });
 
 /* ---------- oficinas y centros ---------- */
+const ultHtml = (o, hay) => {
+  if (!o) return `<span class="small muted">Sin plazas de docentes ni de asesorías en las convocatorias recogidas (2021-22 a 2026-27).</span>`;
+  const linea = (k, nom) => {
+    const x = o[k];
+    if (x.n) return hay ? `<span class="small">${nom}: ${x.n} plaza${x.n > 1 ? "s" : ""} en 2026-27</span>` : "";
+    return `<span class="small">${nom}: ${x.ult ? `última vez en la convocatoria <b>${convLbl(x.ult)}</b>` : `<span class="muted">sin plazas en las convocatorias recogidas</span>`}</span>`;
+  };
+  return `<span class="ult">${linea("D", "Docentes")}<br>${linea("A", "Asesorías")}</span>`;
+};
 const diaTxt = d => { try { return new Date(d + "T12:00:00").toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" }); } catch (e) { return d; } };
 function vOficinas() {
   if (!OFIC) { $("#app").innerHTML = `<section class="panel"><p class="muted">No se han podido cargar las oficinas (oficinas.json). Recarga la página.</p></section>`; return; }
-  const plz = {}; if (PUESTOS && PUESTOS.rows) { const ip = {}; PUESTOS.inst.forEach(x => ip[x.p + "|" + x.i] = x.pais); PUESTOS.rows.forEach(r => { if (r.cur) { const k = ip[r.p + "|" + r.i] || ""; plz[k] = (plz[k] || 0) + r.cur.n; } }); }
+  const plz = {}, pt = {}; if (PUESTOS && PUESTOS.rows) { const ip = {}; PUESTOS.inst.forEach(x => ip[x.p + "|" + x.i] = x.pais); PUESTOS.rows.forEach(r => { const k = ip[r.p + "|" + r.i] || ""; const o = (pt[k] = pt[k] || { D: { n: 0, ult: 0 }, A: { n: 0, ult: 0 } })[r.p]; if (r.cur) { plz[k] = (plz[k] || 0) + r.cur.n; o.n += r.cur.n; } Object.keys(r.h || {}).forEach(y => { if (+y > o.ult) o.ult = +y; }); }); }
   const q = OF.q.toLowerCase(), regs = [...new Set(OFIC.paises.map(p => p.region))];
   const lista = OFIC.paises.filter(p => (!OF.reg || p.region === OF.reg) && (!q || p.pais.toLowerCase().includes(q)));
   const nov = (NOVED && NOVED.items) || [];
@@ -358,7 +368,8 @@ function vOficinas() {
     <div class="field srch"><label for="of-q">Buscar país</label><input type="text" id="of-q" value="${esc(OF.q)}" placeholder="Brasil, Marruecos…"></div></div>
     <p class="small muted" aria-live="polite">${lista.length} países</p>
     <div class="ofg">${lista.map(p => `<article class="ofc"><div class="cab"><span class="fl" aria-hidden="true">${p.flag}</span><div><b>${esc(p.pais)}</b><div class="small muted">${esc(p.region)}</div></div></div>
-      <div class="cu">${plz[p.pais] ? `<span class="pill ok">${plz[p.pais]} plazas en 2026-27</span>` : `<span class="small muted">Sin plazas en la convocatoria 2026-27</span>`}
+      <div class="cu">${plz[p.pais] ? `<span class="pill ok">${plz[p.pais]} plaza${plz[p.pais] > 1 ? "s" : ""} en 2026-27</span>` : `<span class="small"><b>Sin plazas en la convocatoria 2026-27</b></span>`}
+      ${ultHtml(pt[p.pais], !!plz[p.pais])}
       <a class="btn" href="${esc(p.web || OFIC.indice)}" target="_blank" rel="noopener">${p.web ? "Web de la oficina" : "Directorio oficial"} ↗</a>
       ${p.web ? "" : `<span class="small muted">Se enlazará su web propia cuando la actualización la detecte.</span>`}
       <a class="small" href="#" data-gopais="${esc(p.pais)}">Ver puestos y plazas de ${esc(p.pais)}</a></div></article>`).join("") || '<p class="muted">Sin resultados.</p>'}</div></section>`;
@@ -1124,19 +1135,35 @@ async function dbDel(id) { const db = await dbOpen(); return new Promise((ok, no
 
 function vNormativa() {
   if (!INFO) { $("#app").innerHTML = noData(); return; }
-  const cnt = {}; (STATS?.perfiles.general.normas || []).forEach(n => cnt[n.n] = n.t);
+  const pf = S.perfil, key = pf === "docentes" ? "docentes" : pf === "asesores" ? "asesores" : "general", letra = pf === "docentes" ? "D" : pf === "asesores" ? "A" : "";
+  const nomPf = pf === "docentes" ? "docentes" : pf === "asesores" ? "asesores técnicos" : "ambos perfiles";
+  const cnt = {}; (STATS?.perfiles[key].normas || []).forEach(n => cnt[n.n] = n.t);
+  const cntD = {}, cntA = {}; (STATS?.perfiles.docentes.normas || []).forEach(n => cntD[n.n] = n.t); (STATS?.perfiles.asesores.normas || []).forEach(n => cntA[n.n] = n.t);
   const q = normQ.trim().toLowerCase();
-  const items = INFO.normativa.filter(n => !q || n.t.toLowerCase().includes(q));
+  const aplica = n => !letra || (n.ap || "DA").includes(letra);
+  const items = INFO.normativa.filter(n => aplica(n) && (!q || n.t.toLowerCase().includes(q)));
   const groups = [...new Set(INFO.normativa.map(n => n.g))];
+  const conocidas = new Set(INFO.normativa.map(n => n.k).filter(Boolean));
+  const extra = Object.entries(cnt).filter(([k]) => !conocidas.has(k) && (!q || k.toLowerCase().includes(q))).sort((a, b) => b[1] - a[1]);
+  const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const apTag = n => { const ap = n.ap || "DA"; return `<span class="tag">${ap === "DA" ? "Docentes y asesores" : ap === "D" ? "Solo docentes" : "Solo asesores"}</span>`; };
+  const nota = n => { const t = !letra ? [n.nd && `Docentes: ${n.nd}`, n.na && `Asesores: ${n.na}`].filter(Boolean) : [letra === "D" ? n.nd : n.na].filter(Boolean); return t.length ? `<br><span class="small muted">${t.map(esc).join("<br>")}</span>` : ""; };
+  const veces = (n, c) => c[n.k] ? `<span class="tag norma">Preguntada ${c[n.k]} ${c[n.k] === 1 ? "vez" : "veces"}</span>` : "";
+  const veces2 = n => letra ? veces(n, cnt) : (cntD[n.k] || cntA[n.k] ? `<span class="tag norma">Docentes ${cntD[n.k] || 0} · Asesores ${cntA[n.k] || 0}</span>` : "");
   $("#app").innerHTML = `
   <section class="stack"><div><span class="eyebrow">Normativa</span><h1>Normativa del procedimiento</h1>
-    <p class="muted" style="margin-top:6px;max-width:62ch">Las normas que citan las convocatorias o aparecen en los exámenes, con enlace al texto oficial. «Preguntada» indica cuántas preguntas del banco se refieren a ella.</p></div>
+    <p class="muted" style="margin-top:6px;max-width:62ch">Las normas que citan las convocatorias o aparecen en los exámenes, con enlace al texto oficial. «Preguntada» indica cuántas preguntas del banco se refieren a ella, para el perfil elegido.</p></div>
+    <div class="row">${perfilSeg()}</div>
     <div class="field srch"><label for="nq">Buscar</label><input id="nq" type="search" value="${esc(normQ)}" placeholder="Por ejemplo: 1027/1993, Escuelas Europeas…"></div></section>
+  ${top.length && !q ? `<section class="panel"><h2 style="margin-bottom:6px">Más preguntadas a ${esc(nomPf)}</h2><div class="row small">${top.map(([k, n]) => `<span class="tag norma">${esc(k)} · ${n}</span>`).join("")}</div></section>` : ""}
   ${groups.map(g => { const it = items.filter(n => n.g === g); return it.length ? `<section class="panel"><h2 style="margin-bottom:6px">${esc(g)}</h2>${it.map(n => `
-    <div class="ent"><span>${esc(n.t)}</span>
-      <span class="row small">${n.k && cnt[n.k] ? `<span class="tag norma">Preguntada ${cnt[n.k]} ${cnt[n.k] === 1 ? "vez" : "veces"}</span>` : ""}
+    <div class="ent"><span>${esc(n.t)}${nota(n)}</span>
+      <span class="row small">${apTag(n)}${veces2(n)}
       ${n.u ? lnk(n.u === "https://www.boe.es/buscar/" ? "Buscar en el BOE" : "Texto oficial (BOE)", n.u) : ""}${n.pdf ? lnk("PDF guardado en la web", n.pdf) : ""}</span></div>`).join("")}</section>` : ""; }).join("")}
-  ${items.length ? "" : `<section class="panel"><p class="muted">Ninguna norma coincide con la búsqueda.</p></section>`}
+  ${extra.length ? `<section class="panel"><h2 style="margin-bottom:6px">Otras normas preguntadas a ${esc(nomPf)}</h2>
+    <p class="small muted" style="margin-bottom:6px">Aparecen en los exámenes del banco, pero todavía no tienen ficha con título completo en esta lista.</p>
+    ${extra.map(([k, n]) => `<div class="ent"><span>${esc(k)}</span><span class="row small"><span class="tag norma">Preguntada ${n} ${n === 1 ? "vez" : "veces"}</span>${lnk("Buscar en el BOE", "https://www.boe.es/buscar/")}</span></div>`).join("")}</section>` : ""}
+  ${items.length || extra.length ? "" : `<section class="panel"><p class="muted">Ninguna norma coincide con la búsqueda.</p></section>`}
   <section class="panel stack"><h2>Mis documentos en este dispositivo</h2>
     <p class="small muted">Sube aquí PDF o archivos propios (apuntes, textos consolidados, instrucciones). Se guardan solo en este navegador y no se sincronizan con otros dispositivos. Para que un documento esté disponible en todos, ponlo en la carpeta <span class="mono">normativa/</span> del repositorio y añade su ruta en <span class="mono">info.json</span>.</p>
     <div class="row"><input id="up" type="file" multiple style="max-width:340px" aria-label="Elegir archivos"><span class="small muted" id="up-msg"></span></div>
