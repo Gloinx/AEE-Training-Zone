@@ -202,6 +202,7 @@ input[type=search],input[type=file]{border:1px solid var(--line-strong);backgrou
 .acc{display:flex;align-items:center;gap:8px;font-size:.82rem}
 .acc .av{width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:inline-flex;align-items:center;justify-content:center;font-weight:700}
 .auth{max-width:440px;margin:18px auto} .auth form{display:flex;flex-direction:column;gap:10px} .auth input[type=text],.auth input[type=email]{width:100%}
+.mapa{position:relative;width:100%;height:480px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}.mapa iframe{width:100%;height:100%;border:0;display:block}@media(max-width:560px){.mapa{height:360px}}
 </style>
 
 <header class="top"><div class="bar">
@@ -349,6 +350,9 @@ function vOficinas() {
     ${nov.length ? `<ul class="nvl">${nov.slice(0, 12).map(n => `<li><b>${esc(n.pais)}</b> · <a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.titulo)}</a> <span class="small muted">detectado el ${diaTxt(n.detectado)}</span></li>`).join("")}</ul>`
       : `<p class="muted">Aún no hay novedades. Se rellenan solas cuando se ejecuta la actualización diaria de GitHub Actions.</p>`}
     <p class="small muted">${OFIC.actualizado ? `Última actualización automática: ${diaTxt(OFIC.actualizado)}. ` : ""}Se listan los enlaces que aparecen en las webs oficiales; la fecha es la de detección, no la de publicación.</p></section>
+  <section class="panel stack"><h2>Mapa de oficinas y centros</h2>
+    <div class="mapa"><iframe src="https://www.google.com/maps/d/embed?mid=1WUSatYQbJrQ1Wd3zH8nC3TOp8tL6NnTM&amp;ehbc=2E312F" title="Mapa de oficinas y centros de la Acción Educativa en el Exterior" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
+    <p class="small muted"><a href="https://www.google.com/maps/d/viewer?mid=1WUSatYQbJrQ1Wd3zH8nC3TOp8tL6NnTM" target="_blank" rel="noopener">Abrir el mapa en una pestaña nueva ↗</a></p></section>
   <section class="panel stack"><div class="filters" style="display:flex;gap:10px;flex-wrap:wrap">
     <div class="field"><label for="of-r">Zona</label><select id="of-r"><option value="">Todas</option>${regs.map(r => `<option ${OF.reg === r ? "selected" : ""}>${esc(r)}</option>`).join("")}</select></div>
     <div class="field srch"><label for="of-q">Buscar país</label><input type="text" id="of-q" value="${esc(OF.q)}" placeholder="Brasil, Marruecos…"></div></div>
