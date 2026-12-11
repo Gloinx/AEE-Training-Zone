@@ -1147,7 +1147,7 @@ function vNormativa() {
   const extra = Object.entries(cnt).filter(([k]) => !conocidas.has(k) && (!q || k.toLowerCase().includes(q))).sort((a, b) => b[1] - a[1]);
   const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 6);
   const apTag = n => { const ap = n.ap || "DA"; return `<span class="tag">${ap === "DA" ? "Docentes y asesores" : ap === "D" ? "Solo docentes" : "Solo asesores"}</span>`; };
-  const nota = n => { const t = !letra ? [n.nd && `Docentes: ${n.nd}`, n.na && `Asesores: ${n.na}`].filter(Boolean) : [letra === "D" ? n.nd : n.na].filter(Boolean); return t.length ? `<br><span class="small muted">${t.map(esc).join("<br>")}</span>` : ""; };
+  const nota = n => { const t = !letra ? [n.nd && `Docentes: ${n.nd}`, n.na && `Asesores: ${n.na}`].filter(Boolean) : [letra === "D" ? n.nd : n.na].filter(Boolean); if (n.x) t.unshift(n.x); return t.length ? `<br><span class="small muted">${t.map(esc).join("<br>")}</span>` : ""; };
   const veces = (n, c) => c[n.k] ? `<span class="tag norma">Preguntada ${c[n.k]} ${c[n.k] === 1 ? "vez" : "veces"}</span>` : "";
   const veces2 = n => letra ? veces(n, cnt) : (cntD[n.k] || cntA[n.k] ? `<span class="tag norma">Docentes ${cntD[n.k] || 0} · Asesores ${cntA[n.k] || 0}</span>` : "");
   $("#app").innerHTML = `

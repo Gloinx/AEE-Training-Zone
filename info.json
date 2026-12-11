@@ -418,96 +418,489 @@
  },
  "normativa": [
   {
-   "k": "Real Decreto 1027/1993",
-   "t": "Real Decreto 1027/1993, de 25 de junio, por el que se regula la acción educativa en el exterior",
-   "g": "Marco de la acción educativa exterior y del procedimiento",
-   "u": "https://www.boe.es/eli/es/rd/1993/06/25/1027/con",
+   "k": "Real Decreto 95/2022",
+   "t": "Real Decreto 95/2022, de 1 de febrero, por el que se establece la ordenación y las enseñanzas mínimas de la Educación Infantil",
+   "g": "Normativa de Educación Infantil",
+   "u": "https://www.boe.es/buscar/act.php?id=BOE-A-2022-1654",
+   "pdf": null,
+   "ap": "D"
+  },
+  {
+   "k": "Orden EFP/608/2022",
+   "t": "Orden EFP/608/2022, de 29 de junio, por la que se establece el currículo y se regula la ordenación de la Educación Infantil en el ámbito de gestión del Ministerio de Educación y Formación Profesional",
+   "g": "Normativa de Educación Infantil",
+   "u": "https://www.boe.es/buscar/act.php?id=BOE-A-2022-10958",
    "pdf": null,
    "ap": "DA"
   },
   {
+   "k": "Real Decreto 157/2022",
+   "t": "Real Decreto 157/2022, de 1 de marzo, por el que se establecen la ordenación y las enseñanzas mínimas de la Educación Primaria",
+   "g": "Normativa de Primaria",
+   "u": "https://www.boe.es/buscar/act.php?id=BOE-A-2022-3296",
+   "pdf": null,
+   "ap": "DA"
+  },
+  {
+   "k": "Orden EFP/678/2022",
+   "t": "Orden EFP/678/2022, de 15 de julio, por la que se establece el currículo y se regula la ordenación de la Educación Primaria en el ámbito de gestión del Ministerio de Educación y Formación Profesional",
+   "g": "Normativa de Primaria",
+   "u": "https://www.boe.es/buscar/act.php?id=BOE-A-2022-12066",
+   "pdf": null,
+   "ap": "DA"
+  },
+  {
+   "k": "Resolución de 17 de noviembre de 2022",
+   "t": "Resolución de 17 de noviembre de 2022, de la Secretaría de Estado de Educación, por la que se establecen los modelos de los documentos oficiales de evaluación de Educación Primaria para el ámbito de gestión del Ministerio de Educación y Formación Profesional",
+   "g": "Normativa de Primaria",
+   "u": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-19486",
+   "pdf": null,
+   "ap": "D",
+   "x": "Modelos de los documentos oficiales de evaluación de Educación Primaria."
+  },
+  {
+   "k": "Real Decreto 217/2022",
+   "t": "Real Decreto 217/2022, de 29 de marzo, por el que se establece la ordenación y las enseñanzas mínimas de la Educación Secundaria Obligatoria",
+   "g": "Normativa de ESO",
+   "u": "https://www.boe.es/buscar/act.php?id=BOE-A-2022-4975",
+   "pdf": null,
+   "ap": "D"
+  },
+  {
+   "k": "Orden EFP/754/2022",
+   "t": "Orden EFP/754/2022, de 28 de julio, por la que se establece el currículo y se regula la ordenación de la Educación Secundaria Obligatoria en el ámbito de gestión del Ministerio de Educación y Formación Profesional",
+   "g": "Normativa de ESO",
+   "u": "https://www.boe.es/buscar/act.php?id=BOE-A-2022-13172",
+   "pdf": null,
+   "ap": "DA"
+  },
+  {
+   "k": "Real Decreto 243/2022",
+   "t": "Real Decreto 243/2022, de 5 de abril, por el que se establecen la ordenación y las enseñanzas mínimas del Bachillerato",
+   "g": "Normativa de Bachillerato",
+   "u": "https://www.boe.es/buscar/act.php?id=BOE-A-2022-5521",
+   "pdf": null,
+   "ap": "D"
+  },
+  {
+   "k": "Orden EFP/755/2022",
+   "t": "Orden EFP/755/2022, de 31 de julio, por la que se establece el currículo y se regula la ordenación del Bachillerato en el ámbito de gestión del Ministerio de Educación y Formación Profesional",
+   "g": "Normativa de Bachillerato",
+   "u": "https://www.boe.es/buscar/act.php?id=BOE-A-2022-13173",
+   "pdf": null,
+   "ap": "DA"
+  },
+  {
+   "k": "Resolución de 8 de octubre de 2022",
+   "t": "Resolución de la Secretaría de Estado de Educación, por la que se dictan instrucciones para la expedición de títulos académicos españoles (ESO y Bachiller) al alumnado de secciones españolas en centros de otros Estados o de organismos internacionales (8 de octubre de 2022)",
+   "g": "Secciones españolas",
+   "u": null,
+   "pdf": "normativa/Resolucion-8-octubre-2022-titulos-secciones-espanolas.pdf",
+   "ap": "DA",
+   "x": "Documento del Ministerio sin publicación en el BOE. Su anexo lista 14 secciones españolas en Alemania, Estados Unidos, Italia y Países Bajos."
+  },
+  {
+   "k": "Instrucciones de 18 de octubre de 2010",
+   "t": "Instrucciones de 18 de octubre de 2010 de la Subdirección General de Cooperación Internacional sobre las secciones españolas en centros de otros Estados o de organismos internacionales",
+   "g": "Secciones españolas",
+   "u": null,
+   "pdf": "normativa/Instrucciones-18-octubre-2010-ROF-secciones-espanolas.pdf",
+   "ap": "DA",
+   "x": "Copia escaneada del Ministerio, sin referencia BOE. Su anexo original lista 28 secciones españolas."
+  },
+  {
+   "k": "Resolución de 4 de noviembre de 2024",
+   "t": "Resolución de 4 de noviembre de 2024, de la Secretaría de Estado de Educación, por la que se aprueban orientaciones curriculares de las enseñanzas de «Lengua Española y Literatura» y de «Geografía e Historia de España» para los programas de educación en el exterior que conducen a los títulos españoles de Graduado en ESO y de Bachiller",
+   "g": "Secciones españolas",
+   "u": "https://www.boe.es/buscar/act.php?id=BOE-A-2024-23274",
+   "pdf": null,
+   "ap": "DA",
+   "x": "Deroga la Resolución de 11 de julio de 2011."
+  },
+  {
+   "k": "",
+   "t": "Acuerdo internacional administrativo entre España y Francia relativo a las secciones españolas en Francia y en los centros docentes franceses de enseñanza francesa en el extranjero (15 de marzo de 2021)",
+   "g": "Secciones españolas",
+   "u": "https://www.boe.es/buscar/act.php?id=BOE-A-2021-11678",
+   "pdf": null,
+   "ap": "DA",
+   "x": "BOE nº 167, 14/07/2021. Enmendado el 19/01/2023."
+  },
+  {
+   "k": "",
+   "t": "Enmienda al Acuerdo internacional administrativo España–Francia sobre secciones españolas (Barcelona, 19 de enero de 2023)",
+   "g": "Secciones españolas",
+   "u": "https://www.boe.es/buscar/act.php?id=BOE-A-2023-2831",
+   "pdf": null,
+   "ap": "DA",
+   "x": "BOE nº 29, 03/02/2023. Introduce el baccalauréat français international (BFI) sección española en lugar de la OIB."
+  },
+  {
+   "k": "Orden EDU/1720/2011",
+   "t": "Orden EDU/1720/2011, de 31 de mayo, por la que se reconocen los estudios cursados en la Sección Española del Programa de Estudios Internacionales del Distrito Escolar Público del Condado de Miami-Dade (Estados Unidos de América)",
+   "g": "Secciones españolas",
+   "u": "https://www.boe.es/buscar/act.php?id=BOE-A-2011-10819",
+   "pdf": null,
+   "ap": "D",
+   "x": "Incluye la tabla de equivalencias entre los cursos de EE. UU. y los españoles."
+  },
+  {
+   "k": "",
+   "t": "Acuerdo entre el Ministerio de Educación, Formación Profesional y Deportes y el Ayuntamiento de Tallin para un programa de doble titulación de Bachillerato estonio-español (Tallin, 10 de marzo de 2026)",
+   "g": "Secciones españolas",
+   "u": "https://www.boe.es/buscar/act.php?id=BOE-A-2026-9796",
+   "pdf": null,
+   "ap": "DA",
+   "x": "BOE nº 110, 06/05/2026. En vigor desde el 10/03/2026, durante cuatro años prorrogables."
+  },
+  {
+   "k": "Real Decreto 1526/1999",
+   "t": "Real Decreto 1526/1999, de 1 de octubre, por el que se aprueba el Reglamento del Instituto Cervantes",
+   "g": "Instituto Cervantes",
+   "u": "https://www.boe.es/buscar/act.php?id=BOE-A-1999-20193",
+   "pdf": null,
+   "ap": "A",
+   "x": "Texto consolidado; última modificación 16/10/2012."
+  },
+  {
+   "k": "Real Decreto 1137/2002",
+   "t": "Real Decreto 1137/2002, de 31 de octubre, por el que se regulan los «diplomas de español como lengua extranjera (DELE)»",
+   "g": "Instituto Cervantes",
+   "u": "https://www.boe.es/buscar/act.php?id=BOE-A-2002-21672",
+   "pdf": null,
+   "ap": "DA",
+   "x": "Texto consolidado."
+  },
+  {
+   "k": "Resolución de 13 de diciembre de 2024",
+   "t": "Resolución de 13 de diciembre de 2024, de la Subsecretaría, por la que se publica el Convenio entre el Ministerio de Educación, Formación Profesional y Deportes y el Instituto Cervantes, para la coordinación de acciones en el exterior",
+   "g": "Instituto Cervantes",
+   "u": "https://www.boe.es/buscar/act.php?id=BOE-A-2024-26895",
+   "pdf": null,
+   "ap": "A",
+   "x": "BOE nº 308, 23/12/2024."
+  },
+  {
+   "k": "",
+   "t": "Guía para la realización del examen SIELE (abril 2021)",
+   "g": "Instituto Cervantes",
+   "u": null,
+   "pdf": "normativa/Guia-examen-SIELE-abril-2021.pdf",
+   "ap": "DA",
+   "x": "Documento de apoyo, no es una norma."
+  },
+  {
+   "k": "Orden EDU/2503/2010",
+   "t": "Orden EDU/2503/2010, de 16 de septiembre, por la que se regulan los criterios y el procedimiento para la suscripción de convenios de colaboración con instituciones titulares de centros extranjeros previstos en el Real Decreto 1027/1993",
+   "g": "Centros de convenio",
+   "u": "https://www.boe.es/buscar/act.php?id=BOE-A-2010-14842",
+   "pdf": null,
+   "ap": "DA",
+   "x": "Texto consolidado, sin modificaciones."
+  },
+  {
+   "k": "",
+   "t": "Resolución de 25 de junio de 2025, de la Secretaría General Técnica, por la que se publica el Convenio con la Fundación Educacional El Pilar, para la constitución del Instituto Hispano-Chileno El Pilar como centro de convenio en Chile",
+   "g": "Centros de convenio",
+   "u": "https://www.boe.es/buscar/act.php?id=BOE-A-2025-13399",
+   "pdf": null,
+   "ap": "DA",
+   "x": "BOE nº 157, 01/07/2025. Convenio firmado el 11/06/2025."
+  },
+  {
+   "k": "",
+   "t": "Resolución de 25 de junio de 2025, de la Secretaría General Técnica, por la que se publica el Convenio con la Fundación Educacional María Reina y la Fundación Colegio Hispano Americano, para la constitución del Colegio Español María Reina e Instituto Hispano Americano como centro de convenio en Chile",
+   "g": "Centros de convenio",
+   "u": "https://www.boe.es/buscar/act.php?id=BOE-A-2025-13398",
+   "pdf": null,
+   "ap": "DA",
+   "x": "BOE nº 157, 01/07/2025. Convenio firmado el 11/06/2025."
+  },
+  {
+   "k": "",
+   "t": "Orden de 20 de julio de 2001 por la que se reconocen los estudios cursados en el Colegio español «Miguel de Cervantes» de São Paulo (Brasil)",
+   "g": "Centros de titularidad mixta",
+   "u": "https://www.boe.es/buscar/act.php?id=BOE-A-2001-16754",
+   "pdf": null,
+   "ap": "DA",
+   "x": "BOE nº 207, 29/08/2001, pág. 32729. Modificada por la Orden ECI/1044/2008."
+  },
+  {
+   "k": "",
+   "t": "Orden ECI/1044/2008, de 4 de abril, por la que se modifica la Orden de 20 de julio de 2001 por la que se reconocen los estudios cursados en el Colegio español «Miguel de Cervantes» de São Paulo (Brasil)",
+   "g": "Centros de titularidad mixta",
+   "u": "https://www.boe.es/buscar/act.php?id=BOE-A-2008-6780",
+   "pdf": null,
+   "ap": "DA",
+   "x": "BOE nº 92, 16/04/2008, pág. 20104. Adapta los estudios al sistema brasileño de nueve cursos de enseñanza fundamental."
+  },
+  {
+   "k": "",
+   "t": "Acuerdo internacional administrativo entre el Ministerio de Educación, Formación Profesional y Deportes y la Escuela Secundaria de Chengdú, afiliada a la Universidad de Estudios Internacionales de Pekín, para la creación de una sección bilingüe de español (30 de agosto de 2024)",
+   "g": "Secciones bilingües",
+   "u": "https://www.boe.es/buscar/act.php?id=BOE-A-2024-21217",
+   "pdf": null,
+   "ap": "DA",
+   "x": "BOE nº 251, 17/10/2024."
+  },
+  {
+   "k": "",
+   "t": "Extracto de la Resolución de 27 de noviembre de 2024, de la Secretaría de Estado de Educación, por la que se convocan ayudas para la participación en el Festival Internacional de Teatro Escolar en español en las Secciones Bilingües de Bulgaria, Eslovaquia, Hungría, Polonia, República Checa y Rumanía, correspondientes a 2025",
+   "g": "Secciones bilingües",
+   "u": "https://www.boe.es/diario_boe/txt.php?id=BOE-B-2024-44444",
+   "pdf": null,
+   "ap": "DA",
+   "x": "Convocatoria de ayudas, no es una norma. BOE nº 291, 03/12/2024 (BDNS 800247); el texto completo está en la Base de Datos Nacional de Subvenciones."
+  },
+  {
+   "k": "",
+   "t": "Acuerdo internacional administrativo entre el Ministerio de Educación, Formación Profesional y Deportes y el Ministerio de Educación, Investigación, Desarrollo y Juventud de la República Eslovaca sobre creación y funcionamiento de Secciones Bilingües en Institutos de Enseñanza Secundaria (Bratislava, 18 de noviembre de 2025)",
+   "g": "Normativa asesores",
+   "u": "https://www.boe.es/buscar/act.php?id=BOE-A-2025-25589",
+   "pdf": null,
+   "ap": "DA",
+   "x": "BOE nº 300, 15/12/2025. Véase también «Secciones bilingües»."
+  },
+  {
+   "k": "",
+   "t": "Acuerdo internacional administrativo entre el Ministerio de Educación, Formación Profesional y Deportes y el Ministerio de Educación y Ciencia de Ucrania sobre la cooperación en el ámbito de la educación secundaria general (Lviv, 28 de enero de 2025)",
+   "g": "Normativa asesores",
+   "u": "https://www.boe.es/buscar/act.php?id=BOE-A-2025-5520",
+   "pdf": null,
+   "ap": "DA",
+   "x": "BOE nº 68, 20/03/2025."
+  },
+  {
+   "k": "",
+   "t": "Resolución de 20 de enero de 2025, de la Secretaría de Estado de Educación, por la que se regula el proceso de admisión de alumnos y alumnas en centros docentes públicos y privados concertados de Ceuta y Melilla para el curso 2025-2026",
+   "g": "Normativa asesores",
+   "u": "https://www.boe.es/buscar/act.php?id=BOE-A-2025-1330",
+   "pdf": null,
+   "ap": "DA",
+   "x": "BOE nº 22, 25/01/2025. Regula centros en territorio español; incluida en este bloque a petición del usuario."
+  },
+  {
+   "k": "Orden EDU/2886/2011",
+   "t": "Orden EDU/2886/2011, de 20 de octubre, por la que se regula la convocatoria, reconocimiento, certificación y registro de las actividades de formación permanente del profesorado",
+   "g": "Normativa asesores",
+   "u": "https://www.boe.es/buscar/act.php?id=BOE-A-2011-16923",
+   "pdf": null,
+   "ap": "A"
+  },
+  {
+   "k": "",
+   "t": "Ley 25/2014, de 27 de noviembre, de Tratados y otros Acuerdos Internacionales",
+   "g": "Normativa asesores",
+   "u": "https://www.boe.es/buscar/act.php?id=BOE-A-2014-12326",
+   "pdf": null,
+   "ap": "DA",
+   "x": "Texto consolidado. Marco de los acuerdos internacionales administrativos."
+  },
+  {
+   "k": "Real Decreto 104/1988",
+   "t": "Real Decreto 104/1988, de 29 de enero, sobre homologación y convalidación de títulos y estudios extranjeros de educación no universitaria",
+   "g": "Homologación y convalidación",
+   "u": "https://www.boe.es/buscar/act.php?id=BOE-A-1988-3987",
+   "pdf": null,
+   "ap": "A",
+   "x": "Texto consolidado."
+  },
+  {
+   "k": "Resolución de 3 de julio de 2024",
+   "t": "Resolución de 3 de julio de 2024, de la Secretaría de Estado de Educación, por la que se establece la información relativa a la nota media de las credenciales individuales de convalidación por el primer curso de Bachillerato y de homologación a los títulos españoles de Graduado en ESO y de Bachiller, y se dictan instrucciones para su cálculo",
+   "g": "Homologación y convalidación",
+   "u": "https://www.boe.es/buscar/act.php?id=BOE-A-2024-14142",
+   "pdf": null,
+   "ap": "A",
+   "x": "Texto consolidado. Se dicta en el marco del Real Decreto 104/1988."
+  },
+  {
+   "k": "Real Decreto 1027/1993",
+   "t": "Real Decreto 1027/1993, de 25 de junio, por el que se regula la acción educativa en el exterior",
+   "g": "Normativa básica AEE",
+   "u": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-20613",
+   "pdf": null,
+   "ap": "DA",
+   "x": "Texto consolidado."
+  },
+  {
    "k": "Real Decreto 1138/2002",
    "t": "Real Decreto 1138/2002, de 31 de octubre, por el que se regula la Administración del Ministerio de Educación, Cultura y Deporte en el exterior",
-   "g": "Marco de la acción educativa exterior y del procedimiento",
-   "u": "https://www.boe.es/eli/es/rd/2002/10/31/1138/con",
+   "g": "Normativa básica AEE",
+   "u": "https://www.boe.es/buscar/act.php?id=BOE-A-2002-21183",
    "pdf": null,
    "ap": "DA"
   },
   {
    "k": "",
-   "t": "Orden ECD/531/2003, de 10 de marzo, por la que se establece el procedimiento para la provisión por funcionarios docentes de las vacantes en centros, programas y asesorías técnicas en el exterior (modificada por EDU/2191/2011 y ECD/1926/2014)",
-   "g": "Marco de la acción educativa exterior y del procedimiento",
+   "t": "Orden ECD/531/2003, de 10 de marzo, por la que se establece el procedimiento para la provisión por funcionarios docentes de las vacantes en centros, programas y asesorías técnicas en el exterior",
+   "g": "Normativa básica AEE",
    "u": "https://www.boe.es/buscar/act.php?id=BOE-A-2003-5179",
    "pdf": null,
+   "ap": "DA",
+   "x": "Texto consolidado; última modificación 22/10/2014.",
    "nd": "Las bases de la convocatoria de docentes remiten a sus apartados 7 a 10 (permanencia y prórroga).",
-   "na": "Las bases de la convocatoria de asesores remiten a sus apartados 12 a 14 (permanencia y prórroga).",
-   "ap": "DA"
+   "na": "Las bases de la convocatoria de asesores remiten a sus apartados 12 a 14 (permanencia y prórroga)."
   },
   {
    "k": "Orden ECD/493/2004",
    "t": "Orden ECD/493/2004, de 23 de febrero, por la que se establece el régimen de permanencia y prórroga de los Asesores Técnicos y personal docente destinados en centros y programas en el exterior",
-   "g": "Marco de la acción educativa exterior y del procedimiento",
+   "g": "Normativa básica AEE",
    "u": "https://www.boe.es/buscar/act.php?id=BOE-A-2004-3716",
    "pdf": null,
-   "nd": "Permanencia y prórroga del personal docente destinado en centros y programas.",
-   "na": "Permanencia y prórroga de los asesores técnicos.",
-   "ap": "DA"
+   "ap": "DA",
+   "x": "BOE nº 51, 28/02/2004, págs. 9370-9373."
   },
   {
-   "k": "Orden EDU/2503/2010",
-   "t": "Orden EDU/2503/2010, de 16 de septiembre, por la que se regulan los criterios y el procedimiento para la suscripción de convenios de colaboración con instituciones titulares de centros extranjeros",
-   "g": "Marco de la acción educativa exterior y del procedimiento",
-   "u": "https://www.boe.es/eli/es/o/2010/09/16/edu2503/con",
+   "k": "Real Decreto 274/2024",
+   "t": "Real Decreto 274/2024, de 19 de marzo, por el que se desarrolla la estructura orgánica básica del Ministerio de Educación, Formación Profesional y Deportes",
+   "g": "Normativa básica AEE",
+   "u": "https://www.boe.es/buscar/act.php?id=BOE-A-2024-5482",
    "pdf": null,
    "ap": "DA"
   },
   {
-   "k": "Real Decreto 1137/2002",
-   "t": "Real Decreto 1137/2002, de 31 de octubre, por el que se regulan los diplomas de español como lengua extranjera (DELE)",
-   "g": "Marco de la acción educativa exterior y del procedimiento",
-   "u": "https://www.boe.es/eli/es/rd/2002/10/31/1137/con",
+   "k": "Orden EFD/116/2025",
+   "t": "Orden EFD/116/2025, de 5 de febrero, por la que se regula la formación de listas de aspirantes a desempeñar puestos en régimen de interinidad en plazas de los cuerpos docentes en centros y programas de la acción educativa española en el exterior",
+   "g": "Normativa básica AEE",
+   "u": "https://www.boe.es/buscar/act.php?id=BOE-A-2025-2371",
    "pdf": null,
-   "ap": "DA"
+   "ap": "D",
+   "x": "BOE nº 34, 08/02/2025."
+  },
+  {
+   "k": "Orden EFD/335/2025",
+   "t": "Orden EFD/335/2025, de 3 de abril, sobre fijación de límites para la administración de determinados créditos para gastos y de delegación de competencias",
+   "g": "Normativa básica AEE",
+   "u": "https://www.boe.es/buscar/act.php?id=BOE-A-2025-7021",
+   "pdf": null,
+   "ap": "A",
+   "x": "BOE nº 84, 07/04/2025."
+  },
+  {
+   "k": "",
+   "t": "Ley 2/2014, de 25 de marzo, de la Acción y del Servicio Exterior del Estado",
+   "g": "Normativa básica AEE",
+   "u": "https://www.boe.es/buscar/act.php?id=BOE-A-2014-3248",
+   "pdf": null,
+   "ap": "DA",
+   "x": "Texto consolidado."
+  },
+  {
+   "k": "",
+   "t": "Ley 40/2006, de 14 de diciembre, del Estatuto de la ciudadanía española en el exterior",
+   "g": "Normativa básica AEE",
+   "u": "https://www.boe.es/buscar/act.php?id=BOE-A-2006-21991",
+   "pdf": null,
+   "ap": "DA",
+   "x": "Texto consolidado."
   },
   {
    "k": "Convenio – Estatuto de las Escuelas Europeas (1994)",
    "t": "Convenio por el que se establece el Estatuto de las Escuelas Europeas (Luxemburgo, 21 de junio de 1994)",
-   "g": "Centros y programas en el exterior",
-   "u": "https://www.boe.es/buscar/",
+   "g": "Escuelas Europeas",
+   "u": "https://www.boe.es/buscar/act.php?id=BOE-A-2004-8363",
    "pdf": null,
-   "ap": "DA"
+   "ap": "DA",
+   "x": "BOE nº 110, 06/05/2004, págs. 17627-17633."
   },
   {
-   "k": "Instrucciones de 24 de mayo de 2005",
-   "t": "Instrucciones de 24 de mayo de 2005 de la Subsecretaría de Educación y Ciencia, que regulan la organización y funcionamiento de los centros docentes de titularidad del Estado español en el exterior",
-   "g": "Centros y programas en el exterior",
-   "u": "https://www.boe.es/buscar/",
+   "k": "",
+   "t": "Orden de 20 de octubre de 1994 por la que se regula el procedimiento para la acomodación de los períodos de adscripción de los funcionarios docentes destinados en las Escuelas Europeas a lo dispuesto en el Estatuto de Personal Docente de las mismas",
+   "g": "Escuelas Europeas",
+   "u": "https://www.boe.es/buscar/act.php?id=BOE-A-1994-23746",
    "pdf": null,
-   "ap": "DA"
-  },
-  {
-   "k": "Instrucciones de 18 de octubre de 2010",
-   "t": "Instrucciones de 18 de octubre de 2010 de la Subdirección General de Cooperación Internacional sobre las secciones españolas en centros de otros Estados o de organismos internacionales",
-   "g": "Centros y programas en el exterior",
-   "u": "https://www.boe.es/buscar/",
-   "pdf": null,
-   "ap": "DA"
+   "ap": "DA",
+   "x": "BOE nº 257, 27/10/1994, pág. 33657. Desarrolla los artículos 39 y 40 del Estatuto."
   },
   {
    "k": "Orden EDU/3122/2010",
-   "t": "Orden EDU/3122/2010, de 23 de noviembre, por la que se regulan las enseñanzas complementarias de Lengua y Cultura españolas para alumnos españoles residentes en el exterior",
-   "g": "Centros y programas en el exterior",
-   "u": "https://www.boe.es/eli/es/o/2010/11/23/edu3122/con",
+   "t": "Orden EDU/3122/2010, de 23 de noviembre, por la que se regulan las enseñanzas complementarias de Lengua y Cultura españolas para alumnos españoles residentes en el exterior y se establece el currículo de las mismas",
+   "g": "ALCE",
+   "u": "https://www.boe.es/buscar/act.php?id=BOE-A-2010-18555",
+   "pdf": null,
+   "ap": "DA",
+   "x": "BOE nº 292, 03/12/2010 (307 págs. con el currículo)."
+  },
+  {
+   "k": "Resolución de 6 de marzo de 2023",
+   "t": "Resolución de 6 de marzo de 2023, de la Secretaría de Estado de Educación y Formación Profesional, por la que se dictan instrucciones para regular la organización y el funcionamiento de las enseñanzas complementarias de Lengua y Cultura españolas para el alumnado español residente en el exterior",
+   "g": "ALCE",
+   "u": null,
+   "pdf": "normativa/Resolucion-6-marzo-2023-ALCE.pdf",
+   "ap": "DA",
+   "x": "Documento del Ministerio sin referencia BOE."
+  },
+  {
+   "k": "",
+   "t": "Instrucciones operativas de la Unidad de Acción Educativa Exterior para complementar la Resolución de 6 de marzo de 2023 sobre las enseñanzas de Lengua y Cultura españolas",
+   "g": "ALCE",
+   "u": null,
+   "pdf": "normativa/Instrucciones-operativas-ALCE-complemento-resolucion-6-marzo-2023.pdf",
+   "ap": "DA",
+   "x": "Documento del Ministerio sin referencia BOE."
+  },
+  {
+   "k": "",
+   "t": "Orden EFD/1010/2025, de 1 de septiembre, por la que se modifican las Agrupaciones de Lengua y Cultura españolas en el Reino Unido de Gran Bretaña",
+   "g": "ALCE",
+   "u": "https://www.boe.es/buscar/act.php?id=BOE-A-2025-18274",
+   "pdf": null,
+   "ap": "DA",
+   "x": "BOE nº 222, 15/09/2025."
+  },
+  {
+   "k": "Instrucciones de 24 de mayo de 2005",
+   "t": "Instrucciones por las que se regula la organización y el funcionamiento de los centros docentes de titularidad del Estado español en el exterior (24 de mayo de 2005)",
+   "g": "Centros de titularidad del Estado español",
+   "u": null,
+   "pdf": "normativa/Instrucciones-24-mayo-2005-ROF-centros-titularidad-Estado.pdf",
+   "ap": "DA",
+   "x": "Documento del Ministerio sin referencia BOE."
+  },
+  {
+   "k": "Resolución de 28 de septiembre de 2022",
+   "t": "Resolución de 28 de septiembre de 2022, de la Secretaría de Estado de Educación, por la que se establecen los criterios para la ESO y el Bachillerato de los centros de titularidad del Estado español en el exterior y se regulan determinados aspectos organizativos",
+   "g": "Centros de titularidad del Estado español",
+   "u": null,
+   "pdf": "normativa/Resolucion-28-septiembre-2022-ESO-Bachillerato-centros-Estado.pdf",
+   "ap": "DA",
+   "x": "Documento del Ministerio sin referencia BOE."
+  },
+  {
+   "k": "",
+   "t": "Real Decreto 132/2010, de 12 de febrero, por el que se establecen los requisitos mínimos de los centros que impartan las enseñanzas del segundo ciclo de la educación infantil, la educación primaria y la educación secundaria",
+   "g": "Centros de titularidad del Estado español",
+   "u": "https://www.boe.es/buscar/act.php?id=BOE-A-2010-4132",
    "pdf": null,
    "ap": "DA"
   },
   {
-   "k": "Resolución de 6 de marzo de 2023",
-   "t": "Resolución de 6 de marzo de 2023 por la que se dictan instrucciones para regular la organización y el funcionamiento de las enseñanzas complementarias de Lengua y Cultura españolas",
-   "g": "Centros y programas en el exterior",
-   "u": "https://www.boe.es/buscar/",
+   "k": "",
+   "t": "Acuerdo administrativo entre el Ministerio de Educación, Formación Profesional y Deportes de España y el Ministerio de Educación Nacional, Preescolar y Deportes de Marruecos en materia de enseñanza de lengua árabe y de civilización marroquí en los centros docentes españoles dependientes del Estado español presentes en Marruecos",
+   "g": "Centros de titularidad del Estado español",
+   "u": "https://www.boe.es/buscar/act.php?id=BOE-A-2025-25388",
    "pdf": null,
-   "ap": "DA"
+   "ap": "DA",
+   "x": "BOE nº 298, 12/12/2025."
+  },
+  {
+   "k": "",
+   "t": "Orden EFD/856/2026, de 27 de julio, por la que se actualizan las enseñanzas autorizadas de Educación Infantil, Primaria, ESO y Bachillerato en los centros de titularidad del Estado español dependientes del Ministerio de Educación, Formación Profesional y Deportes, y se modifica la denominación del centro Giner de los Ríos, en Lisboa",
+   "g": "Centros de titularidad del Estado español",
+   "u": "https://www.boe.es/buscar/act.php?id=BOE-A-2026-17488",
+   "pdf": null,
+   "ap": "DA",
+   "x": "BOE nº 195, 10/08/2026."
+  },
+  {
+   "k": "",
+   "t": "Real Decreto 414/2026, de 27 de mayo, por el que se establecen las características de la formación sobre competencias para el desempeño de la función directiva prevista en el artículo 135 de la Ley Orgánica 2/2006, de Educación",
+   "g": "Centros de titularidad del Estado español",
+   "u": "https://www.boe.es/buscar/act.php?id=BOE-A-2026-11584",
+   "pdf": null,
+   "ap": "DA",
+   "x": "BOE nº 131, 29/05/2026."
   },
   {
    "k": "Ley Orgánica 2/2006",
@@ -522,78 +915,6 @@
    "t": "Ley Orgánica 3/2020, de 29 de diciembre, por la que se modifica la Ley Orgánica 2/2006 (LOMLOE)",
    "g": "Legislación educativa general",
    "u": "https://www.boe.es/eli/es/lo/2020/12/29/3",
-   "pdf": null,
-   "ap": "DA"
-  },
-  {
-   "k": "Real Decreto 157/2022",
-   "t": "Real Decreto 157/2022, de 1 de marzo, enseñanzas mínimas de la Educación Primaria",
-   "g": "Legislación educativa general",
-   "u": "https://www.boe.es/eli/es/rd/2022/03/01/157",
-   "pdf": null,
-   "ap": "DA"
-  },
-  {
-   "k": "Real Decreto 217/2022",
-   "t": "Real Decreto 217/2022, de 29 de marzo, enseñanzas mínimas de la Educación Secundaria Obligatoria",
-   "g": "Legislación educativa general",
-   "u": "https://www.boe.es/eli/es/rd/2022/03/29/217",
-   "pdf": null,
-   "ap": "D"
-  },
-  {
-   "k": "Real Decreto 243/2022",
-   "t": "Real Decreto 243/2022, de 5 de abril, enseñanzas mínimas del Bachillerato",
-   "g": "Legislación educativa general",
-   "u": "https://www.boe.es/eli/es/rd/2022/04/05/243",
-   "pdf": null,
-   "ap": "D"
-  },
-  {
-   "k": "Real Decreto 95/2022",
-   "t": "Real Decreto 95/2022, de 1 de febrero, enseñanzas mínimas de la Educación Infantil",
-   "g": "Legislación educativa general",
-   "u": "https://www.boe.es/eli/es/rd/2022/02/01/95",
-   "pdf": null,
-   "ap": "D"
-  },
-  {
-   "k": "Orden EFP/608/2022",
-   "t": "Orden EFP/608/2022: currículo y ordenación de la Educación Infantil en el ámbito de gestión del Ministerio",
-   "g": "Legislación educativa general",
-   "u": "https://www.boe.es/buscar/",
-   "pdf": null,
-   "ap": "DA"
-  },
-  {
-   "k": "Orden EFP/678/2022",
-   "t": "Orden EFP/678/2022: currículo y ordenación de la Educación Primaria en el ámbito de gestión del Ministerio",
-   "g": "Legislación educativa general",
-   "u": "https://www.boe.es/buscar/",
-   "pdf": null,
-   "ap": "DA"
-  },
-  {
-   "k": "Orden EFP/754/2022",
-   "t": "Orden EFP/754/2022: currículo y ordenación de la ESO en el ámbito de gestión del Ministerio",
-   "g": "Legislación educativa general",
-   "u": "https://www.boe.es/buscar/",
-   "pdf": null,
-   "ap": "DA"
-  },
-  {
-   "k": "Orden EFP/755/2022",
-   "t": "Orden EFP/755/2022: currículo y ordenación del Bachillerato en el ámbito de gestión del Ministerio",
-   "g": "Legislación educativa general",
-   "u": "https://www.boe.es/buscar/",
-   "pdf": null,
-   "ap": "DA"
-  },
-  {
-   "k": "Real Decreto 274/2024",
-   "t": "Real Decreto 274/2024: estructura orgánica básica del Ministerio de Educación, Formación Profesional y Deportes",
-   "g": "Legislación educativa general",
-   "u": "https://www.boe.es/buscar/",
    "pdf": null,
    "ap": "DA"
   },
