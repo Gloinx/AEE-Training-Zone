@@ -10,24 +10,25 @@
 <style>
 /* Concepto: hoja de examen. Papel gris azulado, tinta marino, burbujas de hoja de respuestas como control principal. */
 :root{
-  --bg:#EEF1F5; --surface:#FFFFFF; --ink:#14213D; --muted:#5B6678; --line:#D3DAE4; --line-strong:#B7C1CF;
-  --accent:#1F4FD1; --accent-ink:#FFFFFF; --accent-soft:#E3EBFC;
-  --ok:#17744A; --ok-soft:#DDF3E8; --ko:#B3261E; --ko-soft:#FBE3E1; --warn:#8A5A00; --warn-soft:#FFF0CF;
+  --bg:#FAF7F2; --surface:#FFFFFF; --ink:#27303F; --muted:#5A6372; --line:#E4DED3; --line-strong:#CFC7B8;
+  --accent:#2B6CB0; --accent-ink:#FFFFFF; --accent-soft:#E6EFF8;
+  --ok:#1F7A4E; --ok-soft:#E1F1E7; --ko:#B3392F; --ko-soft:#FBE8E5; --warn:#8A5A00; --warn-soft:#FBF0D6;
+  --hero1:#1F4E85; --hero2:#2B6CB0; --hero3:#4A8AD0;
   --f-head:"Source Serif 4",Georgia,"Times New Roman",serif;
   --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0E1420; --surface:#16202F; --ink:#E7ECF5; --muted:#98A4B8; --line:#26334A; --line-strong:#3A4A66;
-  --accent:#7FA2FF; --accent-ink:#0B1220; --accent-soft:#1B2A4A;
-  --ok:#5FD39A; --ok-soft:#12362A; --ko:#FF8A80; --ko-soft:#42191A; --warn:#F2C25C; --warn-soft:#3A2D0E; color-scheme:dark}}
+:root[data-theme="azul"]{
+  --bg:#F4F8FB; --ink:#1E2A3A; --muted:#556070; --line:#DAE3EC; --line-strong:#BFCCDA;
+  --accent:#2563A8; --accent-soft:#E3EDF8}
 :root[data-theme="dark"]{
   --bg:#0E1420; --surface:#16202F; --ink:#E7ECF5; --muted:#98A4B8; --line:#26334A; --line-strong:#3A4A66;
   --accent:#7FA2FF; --accent-ink:#0B1220; --accent-soft:#1B2A4A;
-  --ok:#5FD39A; --ok-soft:#12362A; --ko:#FF8A80; --ko-soft:#42191A; --warn:#F2C25C; --warn-soft:#3A2D0E; color-scheme:dark}
+  --ok:#5FD39A; --ok-soft:#12362A; --ko:#FF8A80; --ko-soft:#42191A; --warn:#F2C25C; --warn-soft:#3A2D0E;
+  --hero1:#14306e; --hero2:#1F4FD1; --hero3:#3b82f6; color-scheme:dark}
 
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body);padding-block:0 48px;
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--f-body);padding-block:0 48px;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:860px;margin:0 auto}
 h1,h2,h3{font-family:var(--f-head);font-weight:600;line-height:1.2;margin:0;text-wrap:balance}
@@ -36,7 +37,7 @@ p{margin:0}
 button,select,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
-.muted{color:var(--muted)} .small{font-size:.85rem}
+.muted{color:var(--muted)} .small{font-size:.9rem}
 .eyebrow{font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
 
 /* cabecera */
@@ -185,10 +186,10 @@ input[type=search],input[type=file]{border:1px solid var(--line-strong);backgrou
 .ent:first-child{border-top:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
-.hero2{position:relative;overflow:hidden;border-radius:12px;color:#fff;padding:26px 22px;background:linear-gradient(135deg,#14306e 0%,#1F4FD1 55%,#3b82f6 100%);min-height:190px}
-.hero2 h1{color:#fff;max-width:20ch} .hero2 p{color:#dbe7ff;max-width:52ch;margin-top:6px} .hero2 .eyebrow{color:#bcd0ff}
+.hero2{position:relative;overflow:hidden;border-radius:12px;color:#fff;padding:26px 22px;background:linear-gradient(135deg,var(--hero1) 0%,var(--hero2) 55%,var(--hero3) 100%);min-height:190px}
+.hero2 h1{color:#fff;max-width:20ch} .hero2 p{color:#fff;max-width:52ch;margin-top:6px} .hero2 .eyebrow{color:#e3eefc}
 .hero2 svg.art{position:absolute;right:-10px;bottom:-14px;width:min(52%,360px);opacity:.9;pointer-events:none}
-.hero2 .btn{border-color:#fff;background:#fff;color:#14306e} .hero2 .btn.ghost{background:transparent;color:#fff}
+.hero2 .btn{border-color:#fff;background:#fff;color:#1F4E85} .hero2 .btn.ghost{background:transparent;color:#fff}
 @media(max-width:560px){.hero2 svg.art{opacity:.25;width:80%}}
 .gal{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:10px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}
 .gal figure{margin:0;scroll-snap-align:start;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--surface)}
@@ -209,11 +210,26 @@ input[type=search],input[type=file]{border:1px solid var(--line-strong);backgrou
 <header class="top"><div class="bar">
   <div class="brand"><b>Simulacros Acción Exterior</b><span class="small muted" id="subtitle">Cargando banco de preguntas…</span></div>
   <div class="acc" id="acc"></div>
+  <button class="btn ghost" id="tema" type="button" aria-label="Cambiar colores" style="padding:4px 10px;font-size:.85rem;min-height:0"></button>
   <nav class="tabs" id="tabs" aria-label="Secciones"></nav>
 </div></header>
 <div class="wrap"><main id="app" aria-live="polite"></main></div>
 
 <script>
+const TEMAS = [["crema", "Crema"], ["azul", "Azul suave"], ["dark", "Oscuro"]];
+function aplicaTema(t) {
+  if (!TEMAS.some(x => x[0] === t)) t = "crema";
+  if (t === "crema") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", t);
+  const b = document.getElementById("tema"); if (b) b.textContent = "Colores: " + TEMAS.find(x => x[0] === t)[1];
+  return t;
+}
+let TEMA = "crema"; try { TEMA = localStorage.getItem("simulacros-tema") || "crema"; } catch (e) {}
+TEMA = aplicaTema(TEMA);
+document.getElementById("tema").addEventListener("click", () => {
+  const i = TEMAS.findIndex(x => x[0] === TEMA); TEMA = aplicaTema(TEMAS[(i + 1) % TEMAS.length][0]);
+  try { localStorage.setItem("simulacros-tema", TEMA); } catch (e) {}
+});
+
 "use strict";
 /* ---------- utilidades ---------- */
 const $ = (s, r = document) => r.querySelector(s);
