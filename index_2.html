@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulacros Acción Exterior</title>
+<meta name="claude:search" content="Web de entrenamiento para el examen tipo test de los concursos de méritos de Acción Educativa en el Exterior (personal docente y asesorías técnicas). Permite hacer simulacros cronometrados y prácticas por norma con preguntas oficiales de convocatorias anteriores, y consulta estadísticas de normativa, resumen de las convocatorias, enlaces a la normativa y un listado de puestos y plazas en el exterior con previsión de cuándo vuelven al concurso. Aspecto de hoja de examen azul grisáceo.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
+<style>
+/* Concepto: hoja de examen. Papel gris azulado, tinta marino, burbujas de hoja de respuestas como control principal. */
+:root{
+  --bg:#FAF7F2; --surface:#FFFFFF; --ink:#27303F; --muted:#5A6372; --line:#E4DED3; --line-strong:#CFC7B8;
+  --accent:#2B6CB0; --accent-ink:#FFFFFF; --accent-soft:#E6EFF8;
+  --ok:#1F7A4E; --ok-soft:#E1F1E7; --ko:#B3392F; --ko-soft:#FBE8E5; --warn:#8A5A00; --warn-soft:#FBF0D6;
+  --hero1:#1F4E85; --hero2:#2B6CB0; --hero3:#4A8AD0;
+  --f-head:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+:root[data-theme="azul"]{
+  --bg:#F4F8FB; --ink:#1E2A3A; --muted:#556070; --line:#DAE3EC; --line-strong:#BFCCDA;
+  --accent:#2563A8; --accent-soft:#E3EDF8}
+:root[data-theme="dark"]{
+  --bg:#0E1420; --surface:#16202F; --ink:#E7ECF5; --muted:#98A4B8; --line:#26334A; --line-strong:#3A4A66;
+  --accent:#7FA2FF; --accent-ink:#0B1220; --accent-soft:#1B2A4A;
+  --ok:#5FD39A; --ok-soft:#12362A; --ko:#FF8A80; --ko-soft:#42191A; --warn:#F2C25C; --warn-soft:#3A2D0E;
+  --hero1:#14306e; --hero2:#1F4FD1; --hero3:#3b82f6; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--f-body);padding-block:0 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:860px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-head);font-weight:600;line-height:1.2;margin:0;text-wrap:balance}
+h1{font-size:1.5rem} h2{font-size:1.3rem} h3{font-size:1.05rem}
+p{margin:0}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)} .small{font-size:.9rem}
+.eyebrow{font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+
+/* cabecera */
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);
+  margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:10px max(16px,env(safe-area-inset-left,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;max-width:860px;margin:0 auto}
+.brand{display:flex;flex-direction:column;min-width:0}
+.brand b{font-family:var(--f-head);font-size:1.05rem}
+nav.tabs{display:flex;gap:2px;flex-wrap:wrap}
+nav.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:6px 10px;cursor:pointer;color:var(--muted);font-weight:500}
+nav.tabs button[aria-current="page"]{color:var(--ink);border-color:var(--accent)}
+main{padding-top:20px;display:flex;flex-direction:column;gap:18px}
+
+/* controles */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line-strong);background:var(--surface);
+  padding:9px 14px;border-radius:6px;cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger{color:var(--ko);border-color:var(--ko)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:6px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;padding:7px 12px;cursor:pointer;font-weight:500;color:var(--muted)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px}
+.stack{display:flex;flex-direction:column;gap:14px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field label,.field .lbl{font-size:.8rem;font-weight:600;color:var(--muted)}
+input[type=number],select{border:1px solid var(--line-strong);background:var(--surface);border-radius:6px;padding:8px 10px;min-width:0;width:100%}
+textarea{width:100%;min-height:90px;border:1px solid var(--line-strong);background:var(--surface);border-radius:6px;padding:8px;font:12px/1.4 var(--f-mono);color:var(--ink)}
+
+/* inicio */
+.hero{padding:6px 0 2px}
+.hero p{max-width:60ch;color:var(--muted);margin-top:6px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{border-top:2px solid var(--ink);padding-top:8px}
+.stat b{display:block;font-family:var(--f-mono);font-size:1.6rem;font-weight:500}
+.exam-list{display:flex;flex-direction:column}
+.exam-item{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.exam-item:first-child{border-top:0}
+.note{background:var(--warn-soft);color:var(--warn);border-radius:6px;padding:10px 12px;font-size:.88rem}
+
+/* examen */
+.runbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.timer{font-family:var(--f-mono);font-size:1.25rem;font-weight:500}
+.timer.low{color:var(--ko)}
+.qhead{display:flex;gap:10px;align-items:baseline;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+.qnum{font-family:var(--f-mono);font-weight:500}
+.tag{display:inline-block;font-size:.76rem;border:1px solid var(--line-strong);border-radius:4px;padding:2px 7px;color:var(--muted);max-width:100%;overflow-wrap:anywhere}
+.bk-it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;padding:9px 0;border-top:1px solid var(--line);align-items:start}
+.bk-it:first-of-type{border-top:0}
+.bk-in{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bk-in label{font-size:.78rem;color:var(--muted)}
+.bk-in input[type=number]{width:84px}
+.bk-sum{position:sticky;top:0;z-index:3;background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;padding:12px 14px;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.rs-nav{display:flex;flex-wrap:wrap;gap:6px}
+.rs-nav button{border:1px solid var(--line-strong);background:var(--surface);border-radius:999px;padding:5px 12px;cursor:pointer;font-weight:500;color:var(--ink)}
+ol.steps{padding-left:1.3em;display:flex;flex-direction:column;gap:6px}
+.chipy{display:inline-block;border:1px solid transparent;border-radius:4px;padding:1px 7px;font-size:.74rem;margin:0 3px 3px 0;white-space:nowrap;font-family:var(--f-mono);font-weight:600;color:#fff}
+.chipy.cur{background:#15803d} .chipy.d{background:#b91c1c}
+.chipy.y2026{background:#1e3a8a} .chipy.y2025{background:#2563eb}
+.chipy.y2024{background:#60a5fa;color:#0f172a} .chipy.y2023{background:#93c5fd;color:#0f172a} .chipy.y2022{background:#bfdbfe;color:#0f172a}
+.qc{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;border:1.5px solid currentColor;font-size:.72rem;font-weight:700;line-height:1;cursor:pointer;background:transparent;color:inherit;padding:0;vertical-align:middle;font-family:var(--f-sans)}
+.qc:focus-visible{outline:2px solid var(--accent,#1d4ed8);outline-offset:2px}
+details.qm{display:inline-block;vertical-align:middle;margin:0 0 3px 2px} details.qm>summary{list-style:none;cursor:pointer;display:inline-flex} details.qm>summary::-webkit-details-marker{display:none}
+details.qm[open]{display:block;margin-top:4px} .qmsg{font-size:.8rem;line-height:1.4;border-left:3px solid #b91c1c;padding:4px 8px;margin-top:4px;max-width:34ch;white-space:normal;color:var(--ink)}
+.pu-help{border:1px solid var(--line-strong);border-radius:8px;padding:12px 14px;background:var(--surface);font-size:.86rem;line-height:1.5}
+.thb{font:inherit;font-weight:700;color:inherit;background:none;border:0;padding:2px 4px;margin:-2px -4px;border-radius:4px;cursor:pointer;text-align:left}.thb:hover{background:var(--accent-soft)}.thb[aria-pressed="true"]{color:var(--accent);background:var(--accent-soft)}.thb:focus-visible{outline:2px solid var(--accent)}
+.pu-help[hidden]{display:none} .pu-help .sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+th .qc{margin-left:4px}
+details.pz{border-top:1px solid var(--line);padding:8px 0} details.pz summary{cursor:pointer;font-weight:600}
+.tag.norma{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.stem{font-size:1.02rem;line-height:1.55;margin-bottom:14px}
+.opts{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer}
+.opt:hover{border-color:var(--line-strong)}
+.bubble{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--line-strong);display:grid;place-items:center;font:500 .8rem var(--f-mono);margin-top:1px}
+.opt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.opt[aria-pressed="true"] .bubble{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.right .bubble{background:var(--ok);border-color:var(--ok);color:var(--surface)}
+.opt.wrong{border-color:var(--ko);background:var(--ko-soft)}
+.opt.wrong .bubble{background:var(--ko);border-color:var(--ko);color:var(--surface)}
+.opt .otxt{min-width:0;overflow-wrap:anywhere}
+.opt .mk{margin-left:auto;font-size:.76rem;font-weight:600;white-space:nowrap}
+.opt.right .mk{color:var(--ok)} .opt.wrong .mk{color:var(--ko)}
+.qnav{display:flex;flex-wrap:wrap;gap:6px}
+.qnav button{width:36px;height:34px;border:1px solid var(--line-strong);background:var(--surface);border-radius:5px;cursor:pointer;font:500 .8rem var(--f-mono);position:relative}
+.qnav button.done{background:var(--accent-soft);border-color:var(--accent)}
+.qnav button.cur{outline:2px solid var(--ink);outline-offset:1px}
+.qnav button.flag::after{content:"";position:absolute;top:2px;right:2px;width:7px;height:7px;border-radius:50%;background:var(--warn)}
+.qnav button.okk{background:var(--ok-soft);border-color:var(--ok)}
+.qnav button.koo{background:var(--ko-soft);border-color:var(--ko)}
+.qnav button.blk{background:var(--surface)}
+.fb{margin-top:12px;padding:10px 12px;border-radius:6px;font-size:.92rem}
+.fb.ok{background:var(--ok-soft);color:var(--ok)} .fb.ko{background:var(--ko-soft);color:var(--ko)} .fb.bl{background:var(--warn-soft);color:var(--warn)}
+.official{margin-top:10px;font-size:.84rem;color:var(--muted);border-top:1px dashed var(--line-strong);padding-top:8px}
+.confirm{border:1px solid var(--warn);background:var(--warn-soft);color:var(--ink);border-radius:8px;padding:12px}
+
+/* resultado */
+.score{display:flex;gap:24px;align-items:flex-end;flex-wrap:wrap}
+.score .big{font-family:var(--f-mono);font-size:2.6rem;line-height:1;font-weight:500}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:600}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.ko{background:var(--ko-soft);color:var(--ko)}
+.counts{display:flex;gap:18px;flex-wrap:wrap}
+.counts div{display:flex;flex-direction:column}
+.counts b{font-family:var(--f-mono);font-size:1.3rem;font-weight:500}
+.review .panel{padding:14px}
+.chk{display:flex;gap:8px;align-items:flex-start;padding:4px 0;cursor:pointer}
+.chk input{margin-top:4px;flex:none}
+.scroll{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:6px 10px;background:var(--surface)}
+.barline{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:.88rem}
+.barline:first-child{border-top:0}
+.meter{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ok)}
+.meter.lowm i{background:var(--ko)} .meter.midm i{background:var(--warn)}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;padding:6px 8px;border-top:1px solid var(--line);white-space:nowrap}
+.tw{overflow-x:auto}
+@media (max-width:520px){
+  .barline{grid-template-columns:1fr auto}.barline .meter{grid-column:1/-1;order:3}
+  .score .big{font-size:2.1rem}
+}
+
+/* secciones informativas */
+.cv-card{border:1px solid var(--line);border-radius:8px;padding:14px;background:var(--surface);display:flex;flex-direction:column;gap:8px}
+.cv-card.actual{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.kv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 12px;font-size:.9rem}
+.kv dt{color:var(--muted);font-weight:600} .kv dd{margin:0;overflow-wrap:anywhere}
+@media (max-width:520px){.kv{grid-template-columns:1fr}.kv dt{margin-top:6px}}
+.big-n{font-family:var(--f-mono);font-size:1.5rem;font-weight:500}
+ul.clean{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+a{color:var(--accent)}
+.heat{text-align:right;font-family:var(--f-mono);font-size:.82rem}
+.tw table td.nm{white-space:normal;min-width:200px;max-width:280px;position:sticky;left:0;background:var(--surface)}
+.tw table th.nm{position:sticky;left:0;background:var(--surface)}
+.cmp td,.cmp th{white-space:normal;vertical-align:top;min-width:130px}
+.cmp td:first-child,.cmp th:first-child{font-weight:600;min-width:140px}
+.srch{max-width:420px}
+input[type=search],input[type=file]{border:1px solid var(--line-strong);background:var(--surface);border-radius:6px;padding:8px 10px;width:100%;min-width:0}
+.ent{padding:10px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.ent:first-child{border-top:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.hero2{position:relative;overflow:hidden;border-radius:12px;color:#fff;padding:26px 22px;background:linear-gradient(135deg,var(--hero1) 0%,var(--hero2) 55%,var(--hero3) 100%);min-height:190px}
+.hero2 h1{color:#fff;max-width:20ch} .hero2 p{color:#fff;max-width:52ch;margin-top:6px} .hero2 .eyebrow{color:#e3eefc}
+.hero2 svg.art{position:absolute;right:-10px;bottom:-14px;width:min(52%,360px);opacity:.9;pointer-events:none}
+.hero2 .btn{border-color:#fff;background:#fff;color:#1F4E85} .hero2 .btn.ghost{background:transparent;color:#fff}
+@media(max-width:560px){.hero2 svg.art{opacity:.25;width:80%}}
+.gal{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:10px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}
+.gal figure{margin:0;scroll-snap-align:start;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--surface)}
+.gal img{display:block;width:100%;height:150px;object-fit:cover} .gal figcaption{font-size:.78rem;color:var(--muted);padding:6px 8px}
+.gal .ph{height:150px;display:flex;align-items:center;justify-content:center;font-size:2.2rem;background:var(--accent-soft)}
+.ofg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.ofc{border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden;display:flex;flex-direction:column}
+.ofc .cab{padding:12px 14px;display:flex;align-items:center;gap:10px;background:var(--accent-soft)} .ofc .cab .fl{font-size:1.9rem;line-height:1}
+.ofc .cu{padding:10px 14px;display:flex;flex-direction:column;gap:6px;font-size:.85rem;flex:1}
+.nvl{list-style:none;margin:0;padding:0} .nvl li{padding:8px 0;border-top:1px solid var(--line);font-size:.88rem} .nvl li:first-child{border-top:0}
+.acc{display:flex;align-items:center;gap:8px;font-size:.82rem}
+.acc .av{width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+.auth{max-width:440px;margin:18px auto} .auth form{display:flex;flex-direction:column;gap:10px} .auth input[type=text],.auth input[type=email]{width:100%}
+.mapa{position:relative;width:100%;height:480px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}.mapa iframe{width:100%;height:100%;border:0;display:block}@media(max-width:560px){.mapa{height:360px}}
+.ult{display:block;line-height:1.5;border-left:3px solid var(--line-strong);padding-left:8px}
+</style>
+
+<header class="top"><div class="bar">
+  <div class="brand"><b>Simulacros Acción Exterior</b><span class="small muted" id="subtitle">Cargando banco de preguntas…</span></div>
+  <div class="acc" id="acc"></div>
+  <button class="btn ghost" id="tema" type="button" aria-label="Cambiar colores" style="padding:4px 10px;font-size:.85rem;min-height:0"></button>
+  <nav class="tabs" id="tabs" aria-label="Secciones"></nav>
+</div></header>
+<div class="wrap"><main id="app" aria-live="polite"></main></div>
+
+<script>
+const TEMAS = [["crema", "Crema"], ["azul", "Azul suave"], ["dark", "Oscuro"]];
+function aplicaTema(t) {
+  if (!TEMAS.some(x => x[0] === t)) t = "crema";
+  if (t === "crema") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", t);
+  const b = document.getElementById("tema"); if (b) b.textContent = "Colores: " + TEMAS.find(x => x[0] === t)[1];
+  return t;
+}
+let TEMA = "crema"; try { TEMA = localStorage.getItem("simulacros-tema") || "crema"; } catch (e) {}
+TEMA = aplicaTema(TEMA);
+document.getElementById("tema").addEventListener("click", () => {
+  const i = TEMAS.findIndex(x => x[0] === TEMA); TEMA = aplicaTema(TEMAS[(i + 1) % TEMAS.length][0]);
+  try { localStorage.setItem("simulacros-tema", TEMA); } catch (e) {}
+});
+
+"use strict";
+/* ---------- utilidades ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const LS = "simulacros-accion-exterior-v1";
+const PERFIL = { docentes: "Docentes", asesores: "Asesores técnicos", ambos: "Ambos perfiles" };
+const DEFAULTS = {
+  docentes: { n: 40, min: 60 },
+  asesores: { n: 50, min: 60 },
+  ambos: { n: 40, min: 60 }
+};
+let BANK = [], BY = {}, EXAMS = [], STATS = null, INFO = null, PUESTOS = null, OFIC = null, NOVED = null, FOTOS = [];
+const LSP = "simulacros-perfil-v1";
+let OF = { q: "", reg: "" };
+let S = { perfil: "docentes", hist: [], stats: {}, cfg: { pen: 0.2 } };
+let view = "inicio", run = null, timerId = null, simCfg = null, praCfg = null;
+
+function load() {
+  try { const t = localStorage.getItem(LS); if (t) S = Object.assign(S, JSON.parse(t)); } catch (e) {}
+}
+function save() { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} }
+
+/* ---------- carga ---------- */
+async function init() {
+  load();
+  try {
+    const r = await fetch("bank.json");
+    BANK = await r.json();
+  } catch (e) {
+    $("#app").innerHTML = `<div class="panel"><h2>No se pudo cargar el banco de preguntas</h2><p class="muted">Recarga la página. Si persiste, el archivo bank.json no está disponible.</p></div>`;
+    return;
+  }
+  try { const [a, b] = await Promise.all([fetch("stats.json"), fetch("info.json")]); STATS = await a.json(); INFO = await b.json(); } catch (e) { STATS = null; INFO = null; }
+  try { PUESTOS = await (await fetch("puestos.json", { cache: "no-cache" })).json(); } catch (e) { PUESTOS = null; }
+  if (PUESTOS && !(PUESTOS.ofertaA && PUESTOS.meta && PUESTOS.meta.curPuestos && PUESTOS.rows && PUESTOS.rows.length && PUESTOS.rows.every(r => r.niv && r.es))) { PUESTOS = null; PUESTOS_VIEJO = true; }
+  if (INFO && !INFO.resumen2) INFO_VIEJO = true;
+  try { OFIC = await (await fetch("oficinas.json", { cache: "no-cache" })).json(); } catch (e) { OFIC = null; }
+  try { NOVED = await (await fetch("novedades.json", { cache: "no-cache" })).json(); } catch (e) { NOVED = null; }
+  try { FOTOS = (await (await fetch("fotos.json", { cache: "no-cache" })).json()).fotos || []; } catch (e) { FOTOS = []; }
+  BANK.forEach(q => BY[q.id] = q);
+  const seen = {};
+  BANK.forEach(q => { (seen[q.exam] = seen[q.exam] || { id: q.exam, perfil: q.perfil, conv: q.conv, year: q.year, main: 0, res: 0 })[q.sec === "main" ? "main" : "res"]++; });
+  EXAMS = Object.values(seen).sort((a, b) => b.year - a.year || a.perfil.localeCompare(b.perfil));
+  $("#subtitle").textContent = `${BANK.length} preguntas oficiales · ${EXAMS.length} convocatorias`;
+  renderAcc();
+  if (!getPerfil() && !sessionStorage.getItem("simulacros-invitado")) go("acceso"); else go("inicio");
+}
+
+/* ---------- navegación ---------- */
+const TABS = [["inicio", "Inicio"], ["simulacro", "Simulacro"], ["practica", "Práctica"], ["falladas", "Falladas"], ["progreso", "Progreso"], ["convocatorias", "Convocatorias"], ["oficinas", "Oficinas"], ["estadisticas", "Estadísticas"], ["normativa", "Normativa"]];
+function renderTabs() {
+  $("#tabs").innerHTML = TABS.map(([k, l]) => `<button data-go="${k}" ${view === k || (run && k === run.tab) ? 'aria-current="page"' : ""}>${l}${k === "falladas" ? ` <span class="mono small muted">${failedIds().length}</span>` : ""}</button>`).join("");
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-go]");
+  if (b) { if (run && !run.done && !confirmLeave()) return; go(b.dataset.go); }
+});
+let leaveAsked = false;
+function confirmLeave() {
+  // sin cuadros nativos: un segundo clic en cualquier pestaña confirma el abandono
+  if (leaveAsked) { leaveAsked = false; stopTimer(); run = null; return true; }
+  leaveAsked = true;
+  const n = $("#leave-note"); if (n) n.hidden = false;
+  setTimeout(() => leaveAsked = false, 4000);
+  return false;
+}
+function go(v) {
+  view = v; run = run && run.done ? null : run; stopTimer(); leaveAsked = false;
+  renderTabs();
+  ({ inicio: vInicio, simulacro: vSimulacro, practica: vPractica, falladas: vFalladas, progreso: vProgreso, convocatorias: vConvocatorias, oficinas: vOficinas, acceso: vAcceso, estadisticas: vEstadisticas, normativa: vNormativa }[v])();
+  window.scrollTo(0, 0);
+}
+
+
+/* ---------- acceso local ---------- */
+/* Acceso local: guarda el perfil en este navegador (sin servidor). Para cuentas reales
+   sincronizadas entre dispositivos habría que conectar un servicio como Supabase o Firebase. */
+function getPerfil() { try { return JSON.parse(localStorage.getItem(LSP)); } catch (e) { return null; } }
+function setPerfil(p) { try { localStorage.setItem(LSP, JSON.stringify(p)); } catch (e) {} }
+function renderAcc() {
+  const p = getPerfil(), el = $("#acc"); if (!el) return;
+  el.innerHTML = p ? `<span class="av" aria-hidden="true">${esc(p.nombre.trim().charAt(0).toUpperCase())}</span><span>${esc(p.nombre)}</span><button class="btn" id="acc-out">Salir</button>`
+    : `<button class="btn" data-go="acceso">Entrar</button>`;
+}
+function vAcceso() {
+  const modo = vAcceso.modo || "alta";
+  $("#app").innerHTML = `<section class="panel auth stack">
+    <span class="eyebrow">Acción Educativa en el Exterior</span><h1>${modo === "alta" ? "Crea tu perfil" : "Entrar"}</h1>
+    <div class="seg" role="group" aria-label="Modo"><button data-amodo="alta" aria-pressed="${modo === "alta"}">Crear perfil</button><button data-amodo="entrar" aria-pressed="${modo === "entrar"}">Ya tengo perfil</button></div>
+    <form id="auth-f" novalidate>
+      ${modo === "alta" ? `<div class="field"><label for="a-n">Nombre</label><input type="text" id="a-n" autocomplete="name" required></div>` : ""}
+      <div class="field"><label for="a-e">Correo electrónico</label><input type="email" id="a-e" autocomplete="email" required></div>
+      ${modo === "alta" ? `<div class="field"><label for="a-p">Perfil que preparas</label><select id="a-p">${Object.entries(PERFIL).map(([k, l]) => `<option value="${k}" ${S.perfil === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>` : ""}
+      <p class="small" id="a-err" role="alert" style="color:var(--ko)" hidden></p>
+      <button class="btn primary" type="submit">${modo === "alta" ? "Crear perfil" : "Entrar"}</button>
+    </form>
+    <p class="small muted">El perfil se guarda solo en este navegador, junto con tu progreso. No hay contraseña ni servidor: no sirve para proteger el acceso ni sincroniza entre dispositivos.</p>
+    <button class="btn" id="a-inv">Continuar como invitado</button>
+  </section>`;
+}
+document.addEventListener("click", e => {
+  const m = e.target.closest("[data-amodo]"); if (m) { vAcceso.modo = m.dataset.amodo; vAcceso(); return; }
+  if (e.target.id === "a-inv") { try { sessionStorage.setItem("simulacros-invitado", "1"); } catch (x) {} go("inicio"); }
+  if (e.target.id === "acc-out") { try { localStorage.removeItem(LSP); } catch (x) {} renderAcc(); go("acceso"); }
+});
+document.addEventListener("submit", e => {
+  if (e.target.id !== "auth-f") return; e.preventDefault();
+  const modo = vAcceso.modo || "alta", em = $("#a-e").value.trim().toLowerCase(), err = $("#a-err"), bad = t => { err.textContent = t; err.hidden = false; };
+  if (!/^\S+@\S+\.\S+$/.test(em)) return bad("Escribe un correo válido.");
+  let lista = []; try { lista = JSON.parse(localStorage.getItem(LSP + "-lista")) || []; } catch (x) {}
+  if (modo === "alta") {
+    const n = $("#a-n").value.trim(); if (!n) return bad("Escribe tu nombre.");
+    const p = { nombre: n, email: em, perfil: $("#a-p").value, alta: new Date().toISOString().slice(0, 10) };
+    lista = lista.filter(x => x.email !== em).concat(p); try { localStorage.setItem(LSP + "-lista", JSON.stringify(lista)); } catch (x) {}
+    setPerfil(p); S.perfil = p.perfil; save();
+  } else {
+    const p = lista.find(x => x.email === em); if (!p) return bad("No hay ningún perfil con ese correo en este navegador. Crea uno nuevo.");
+    setPerfil(p); S.perfil = p.perfil; save();
+  }
+  renderAcc(); go("inicio");
+});
+
+/* ---------- oficinas y centros ---------- */
+const ultHtml = (o, hay) => {
+  if (!o) return `<span class="small muted">Sin plazas de docentes ni de asesorías en las convocatorias recogidas (2021-22 a 2026-27).</span>`;
+  const linea = (k, nom) => {
+    const x = o[k];
+    if (x.n) return hay ? `<span class="small">${nom}: ${x.n} plaza${x.n > 1 ? "s" : ""} en 2026-27</span>` : "";
+    return `<span class="small">${nom}: ${x.ult ? `última vez en la convocatoria <b>${convLbl(x.ult)}</b>` : `<span class="muted">sin plazas en las convocatorias recogidas</span>`}</span>`;
+  };
+  return `<span class="ult">${linea("D", "Docentes")}<br>${linea("A", "Asesorías")}</span>`;
+};
+const diaTxt = d => { try { return new Date(d + "T12:00:00").toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" }); } catch (e) { return d; } };
+function vOficinas() {
+  if (!OFIC) { $("#app").innerHTML = `<section class="panel"><p class="muted">No se han podido cargar las oficinas (oficinas.json). Recarga la página.</p></section>`; return; }
+  const plz = {}, pt = {}; if (PUESTOS && PUESTOS.rows) { const ip = {}; PUESTOS.inst.forEach(x => ip[x.p + "|" + x.i] = x.pais); PUESTOS.rows.forEach(r => { const k = ip[r.p + "|" + r.i] || ""; const o = (pt[k] = pt[k] || { D: { n: 0, ult: 0 }, A: { n: 0, ult: 0 } })[r.p]; if (r.cur) { plz[k] = (plz[k] || 0) + r.cur.n; o.n += r.cur.n; } Object.keys(r.h || {}).forEach(y => { if (+y > o.ult) o.ult = +y; }); }); }
+  const q = OF.q.toLowerCase(), regs = [...new Set(OFIC.paises.map(p => p.region))];
+  const lista = OFIC.paises.filter(p => (!OF.reg || p.region === OF.reg) && (!q || p.pais.toLowerCase().includes(q)));
+  const nov = (NOVED && NOVED.items) || [];
+  $("#app").innerHTML = `
+  <section class="stack"><div><span class="eyebrow">Red en el exterior</span><h1>Oficinas y centros</h1>
+    <p class="muted" style="max-width:62ch">Consejerías, asesorías y centros de la Acción Educativa en el Exterior, con el acceso a la web oficial de cada país. Fuente: <a href="${esc(OFIC.indice)}" target="_blank" rel="noopener">directorio del Ministerio</a>.</p></div></section>
+  <section class="panel stack"><h2>Novedades y actividades</h2>
+    ${nov.length ? `<ul class="nvl">${nov.slice(0, 12).map(n => `<li><b>${esc(n.pais)}</b> · <a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.titulo)}</a> <span class="small muted">detectado el ${diaTxt(n.detectado)}</span></li>`).join("")}</ul>`
+      : `<p class="muted">Aún no hay novedades. Se rellenan solas cuando se ejecuta la actualización diaria de GitHub Actions.</p>`}
+    <p class="small muted">${OFIC.actualizado ? `Última actualización automática: ${diaTxt(OFIC.actualizado)}. ` : ""}Se listan los enlaces que aparecen en las webs oficiales; la fecha es la de detección, no la de publicación.</p></section>
+  <section class="panel stack"><h2>Mapa de oficinas y centros</h2>
+    <div class="mapa"><iframe src="https://www.google.com/maps/d/embed?mid=1WUSatYQbJrQ1Wd3zH8nC3TOp8tL6NnTM&amp;ehbc=2E312F" title="Mapa de oficinas y centros de la Acción Educativa en el Exterior" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
+    <p class="small muted"><a href="https://www.google.com/maps/d/viewer?mid=1WUSatYQbJrQ1Wd3zH8nC3TOp8tL6NnTM" target="_blank" rel="noopener">Abrir el mapa en una pestaña nueva ↗</a></p></section>
+  <section class="panel stack"><div class="filters" style="display:flex;gap:10px;flex-wrap:wrap">
+    <div class="field"><label for="of-r">Zona</label><select id="of-r"><option value="">Todas</option>${regs.map(r => `<option ${OF.reg === r ? "selected" : ""}>${esc(r)}</option>`).join("")}</select></div>
+    <div class="field srch"><label for="of-q">Buscar país</label><input type="text" id="of-q" value="${esc(OF.q)}" placeholder="Brasil, Marruecos…"></div></div>
+    <p class="small muted" aria-live="polite">${lista.length} países</p>
+    <div class="ofg">${lista.map(p => `<article class="ofc"><div class="cab"><span class="fl" aria-hidden="true">${p.flag}</span><div><b>${esc(p.pais)}</b><div class="small muted">${esc(p.region)}</div></div></div>
+      <div class="cu">${plz[p.pais] ? `<span class="pill ok">${plz[p.pais]} plaza${plz[p.pais] > 1 ? "s" : ""} en 2026-27</span>` : `<span class="small"><b>Sin plazas en la convocatoria 2026-27</b></span>`}
+      ${ultHtml(pt[p.pais], !!plz[p.pais])}
+      <a class="btn" href="${esc(p.web || OFIC.indice)}" target="_blank" rel="noopener">${p.web ? "Web de la oficina" : "Directorio oficial"} ↗</a>
+      ${p.web ? "" : `<span class="small muted">Se enlazará su web propia cuando la actualización la detecte.</span>`}
+      <a class="small" href="#" data-gopais="${esc(p.pais)}">Ver puestos y plazas de ${esc(p.pais)}</a></div></article>`).join("") || '<p class="muted">Sin resultados.</p>'}</div></section>`;
+}
+document.addEventListener("input", e => { if (e.target.id === "of-q") { OF.q = e.target.value; const c = e.target.selectionStart; vOficinas(); const f = $("#of-q"); f.focus(); f.setSelectionRange(c, c); } });
+document.addEventListener("change", e => { if (e.target.id === "of-r") { OF.reg = e.target.value; vOficinas(); } });
+
+/* ---------- banco ---------- */
+const pool = (p = S.perfil) => BANK.filter(q => p === "ambos" || q.perfil === p);
+const label = q => `${q.perfil === "docentes" ? "Docentes" : "Asesores"} · ${q.conv}`;
+const srcOf = q => `${label(q)} · pregunta ${q.sec === "res" ? "de reserva " : "nº "}${q.num}`;
+function failedIds() { return Object.keys(S.stats).filter(id => BY[id] && S.stats[id].last === "ko"); }
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function perfilSeg() {
+  return `<div class="seg" role="group" aria-label="Perfil">${Object.entries(PERFIL).map(([k, l]) => `<button data-perfil="${k}" aria-pressed="${S.perfil === k}">${l}</button>`).join("")}</div>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-perfil]");
+  if (b) { S.perfil = b.dataset.perfil; simCfg = null; praCfg = null; save(); go(view); }
+});
+
+/* ---------- inicio ---------- */
+function vInicio() {
+  const p = pool();
+  const att = S.hist.length;
+  $("#app").innerHTML = `
+  <section class="hero2 stack">
+    <svg class="art" viewBox="0 0 360 200" aria-hidden="true"><g fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"><circle cx="230" cy="110" r="84"/><ellipse cx="230" cy="110" rx="84" ry="30"/><ellipse cx="230" cy="110" rx="32" ry="84"/><path d="M146 110h168"/></g><g fill="#fff"><circle cx="196" cy="72" r="5"/><circle cx="262" cy="92" r="5"/><circle cx="214" cy="140" r="5"/><circle cx="284" cy="130" r="4"/><circle cx="170" cy="118" r="4"/></g><g stroke="#fff" stroke-opacity=".7" stroke-width="1.2" fill="none"><path d="M196 72 262 92 284 130 214 140 170 118Z"/></g><g transform="translate(40 120)"><rect width="74" height="12" rx="2" fill="#fff" fill-opacity=".9"/><rect y="14" width="86" height="12" rx="2" fill="#fff" fill-opacity=".7" transform="translate(-6 0)"/><rect y="28" width="70" height="12" rx="2" fill="#fff" fill-opacity=".9"/></g></svg>
+    <div><span class="eyebrow">Acción Educativa en el Exterior</span>
+    <h1>Prepara la oposición con las preguntas oficiales</h1>
+    <p>Corrección con la plantilla oficial de cada convocatoria, estadísticas, puestos y plazas, y la red de oficinas y centros en el exterior.</p></div>
+    <div class="row"><button class="btn" data-go="simulacro">Simulacro cronometrado</button><button class="btn ghost" data-go="oficinas">Oficinas y centros</button></div>
+    <div class="row">${perfilSeg()}</div>
+  </section>
+  ${FOTOS.length ? `<section class="gal" aria-label="Galería">${FOTOS.map(f => `<figure><img src="${esc(f.src)}" alt="${esc(f.alt || "")}" loading="lazy"><figcaption>${esc(f.pie || "")}</figcaption></figure>`).join("")}</section>` : ""}
+  <section class="stats">
+    <div class="stat"><b>${p.length}</b><span class="small muted">preguntas en el banco</span></div>
+    <div class="stat"><b>${new Set(p.map(q => q.bloque)).size}</b><span class="small muted">normas y bloques</span></div>
+    <div class="stat"><b>${att}</b><span class="small muted">intentos realizados</span></div>
+    <div class="stat"><b>${failedIds().filter(id => S.perfil === "ambos" || BY[id].perfil === S.perfil).length}</b><span class="small muted">falladas por repasar</span></div>
+  </section>
+  <section class="panel stack">
+    <h2>Empezar</h2>
+    <div class="row">
+      <button class="btn primary" data-go="simulacro">Simulacro cronometrado</button>
+      <button class="btn" data-go="practica">Práctica por norma</button>
+      <button class="btn" data-go="falladas">Repasar falladas</button>
+    </div>
+  </section>
+  <section class="panel">
+    <h2 style="margin-bottom:6px">Convocatorias incluidas</h2>
+    <div class="exam-list">${EXAMS.filter(x => S.perfil === "ambos" || x.perfil === S.perfil).map(x => `
+      <div class="exam-item"><div><b>${x.perfil === "docentes" ? "Docentes" : "Asesores técnicos"} · ${esc(x.conv)}</b>
+      <div class="small muted">${x.main} preguntas + ${x.res} de reserva con plantilla oficial</div></div>
+      <button class="btn" data-replica="${x.id}">Hacerlo completo</button></div>`).join("")}</div>
+    ${(S.perfil !== "docentes") ? `<p class="note" style="margin-top:12px">Asesores técnicos, abril 2024: el cuestionario está cargado pero falta su plantilla de respuestas, así que no se incluye hasta tenerla. Con ella, esas 55 preguntas se añaden al banco.</p>` : ""}
+  </section>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-replica]");
+  if (b) {
+    const x = EXAMS.find(z => z.id === b.dataset.replica);
+    const ids = BANK.filter(q => q.exam === x.id && q.sec === "main").sort((a, c) => a.num - c.num).map(q => q.id);
+    const d = DEFAULTS[x.perfil], mins = ({ ase2019: 75, ase2021: 75 })[x.id] || d.min;
+    start({ kind: "sim", tab: "simulacro", title: `Réplica · ${x.perfil === "docentes" ? "Docentes" : "Asesores"} ${x.conv}`, ids, limitSec: mins * 60, pen: S.cfg.pen, immediate: false });
+  }
+});
+
+/* ---------- simulacro ---------- */
+function vSimulacro() {
+  const d = DEFAULTS[S.perfil];
+  simCfg = simCfg || { origen: "aleatorio", n: d.n, min: d.min, pen: S.cfg.pen, exam: "" };
+  const exams = EXAMS.filter(x => S.perfil === "ambos" || x.perfil === S.perfil);
+  if (!exams.find(x => x.id === simCfg.exam)) simCfg.exam = exams[0]?.id || "";
+  $("#app").innerHTML = `
+  <section class="stack"><div><span class="eyebrow">Simulacro</span><h1>Examen cronometrado</h1></div>
+  <div class="row">${perfilSeg()}</div></section>
+  <section class="panel stack">
+    <div class="field"><span class="lbl">Origen de las preguntas</span>
+      <div class="seg" style="align-self:flex-start"><button data-origen="aleatorio" aria-pressed="${simCfg.origen === "aleatorio"}">Aleatorio del banco</button><button data-origen="replica" aria-pressed="${simCfg.origen === "replica"}">Réplica de una convocatoria</button></div></div>
+    ${simCfg.origen === "replica" ? `
+      <div class="field"><label for="s-exam">Convocatoria</label><select id="s-exam">${exams.map(x => `<option value="${x.id}" ${x.id === simCfg.exam ? "selected" : ""}>${x.perfil === "docentes" ? "Docentes" : "Asesores"} · ${esc(x.conv)} (${x.main} preguntas)</option>`).join("")}</select></div>
+      <p class="small muted">Mismas preguntas, mismo orden y mismas opciones que el examen oficial.</p>` : `
+      <div class="field"><span class="lbl">Formato rápido (1,5 min por pregunta, como en docentes)</span>
+        <div class="row">${[[10, 15], [20, 30], [40, 60]].map(([n, m]) => `<button class="btn" data-qs="${n}" data-qm="${m}" aria-pressed="${simCfg.n === n && simCfg.min === m}">${n} preguntas · ${m} min</button>`).join("")}</div></div>
+      <div class="grid2"><div class="field"><label for="s-n">Número de preguntas</label><input id="s-n" type="number" min="5" max="${pool().filter(q => q.sec === "main").length}" value="${simCfg.n}"></div></div>`}
+    <div class="grid2">
+      <div class="field"><label for="s-min">Tiempo (minutos)</label><input id="s-min" type="number" min="5" max="240" value="${simCfg.min}"></div>
+      <div class="field"><label for="s-pen">Penalización por error</label><select id="s-pen">
+        ${[[0, "Sin penalización"], [0.2, "1/5 de acierto (docentes)"], [0.25, "1/4 de acierto"], [1 / 3, "1/3 de acierto"]].map(([v, l]) => `<option value="${v}" ${Math.abs(v - simCfg.pen) < 1e-6 ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+    </div>
+    <p class="small muted">Docentes: 40 preguntas, 60 minutos, error penaliza 1/5 y se aprueba con 2,5 sobre 5 (instrucciones de la convocatoria). Asesores técnicos 2019 y 2021: 40 preguntas, 75 minutos, penalización 1/5 en la réplica; en las convocatorias 2023-2026 los PDF no indican tiempo ni penalización: ajústalos aquí a lo que fije tu convocatoria.</p>
+    <div class="row"><button class="btn primary" id="go-sim">Empezar simulacro</button></div>
+  </section>`;
+}
+document.addEventListener("click", e => {
+  const qs = e.target.closest("[data-qs]");
+  if (qs) { readSim(); simCfg.n = +qs.dataset.qs; simCfg.min = +qs.dataset.qm; vSimulacro(); return; }
+  const pn = e.target.closest("[data-pn]");
+  if (pn) { readPra(); praCfg.n = +pn.dataset.pn; vPractica(); return; }
+  const o = e.target.closest("[data-origen]"); if (o) { readSim(); simCfg.origen = o.dataset.origen; vSimulacro(); }
+  if (e.target.id === "go-sim") {
+    readSim();
+    let ids;
+    if (simCfg.origen === "replica") ids = BANK.filter(q => q.exam === simCfg.exam && q.sec === "main").sort((a, b) => a.num - b.num).map(q => q.id);
+    else ids = shuffle(pool().filter(q => q.sec === "main").map(q => q.id)).slice(0, simCfg.n);
+    S.cfg.pen = simCfg.pen; save();
+    start({ kind: "sim", tab: "simulacro", title: simCfg.origen === "replica" ? `Réplica · ${label(BY[ids[0]])}` : "Simulacro aleatorio", ids, limitSec: simCfg.min * 60, pen: simCfg.pen, immediate: false });
+  }
+});
+function readSim() {
+  if (!simCfg) return;
+  const g = id => $("#" + id);
+  if (g("s-n")) simCfg.n = Math.max(5, +g("s-n").value || simCfg.n);
+  if (g("s-min")) simCfg.min = Math.max(5, +g("s-min").value || simCfg.min);
+  if (g("s-pen")) simCfg.pen = +g("s-pen").value;
+  if (g("s-exam")) simCfg.exam = g("s-exam").value;
+}
+
+/* ---------- práctica por norma ---------- */
+function vPractica() {
+  const p = pool();
+  const counts = {}; p.forEach(q => counts[q.bloque] = (counts[q.bloque] || 0) + 1);
+  const blocks = Object.keys(counts).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b));
+  praCfg = praCfg || { sel: new Set(blocks), n: 20, estado: "todas", immediate: true };
+  praCfg.sel = new Set([...praCfg.sel].filter(b => counts[b]));
+  $("#app").innerHTML = `
+  <section class="stack"><div><span class="eyebrow">Práctica</span><h1>Test por norma</h1></div><div class="row">${perfilSeg()}</div></section>
+  <section class="panel stack">
+    <div class="field"><span class="lbl">Normas y bloques</span>
+      <div class="row small"><button class="btn" id="b-all" style="padding:4px 10px">Todas</button><button class="btn" id="b-none" style="padding:4px 10px">Ninguna</button><span class="muted">${praCfg.sel.size} seleccionadas</span></div>
+      <div class="scroll">${blocks.map(b => `<label class="chk"><input type="checkbox" data-blk="${esc(b)}" ${praCfg.sel.has(b) ? "checked" : ""}><span>${esc(b)} <span class="mono muted small">${counts[b]}</span></span></label>`).join("")}</div></div>
+    <div class="field"><span class="lbl">Formato rápido</span>
+      <div class="row">${[10, 20, 40].map(n => `<button class="btn" data-pn="${n}" aria-pressed="${praCfg.n === n}">${n} preguntas</button>`).join("")}</div></div>
+    <div class="grid2">
+      <div class="field"><label for="p-n">Número de preguntas</label><input id="p-n" type="number" min="1" max="200" value="${praCfg.n}"></div>
+      <div class="field"><label for="p-est">Qué preguntas</label><select id="p-est">
+        ${[["todas", "Todas"], ["falladas", "Solo las falladas"], ["nuevas", "Solo las no vistas"]].map(([v, l]) => `<option value="${v}" ${praCfg.estado === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="p-imm" ${praCfg.immediate ? "checked" : ""}><span>Corregir cada pregunta al responderla</span></label>
+    <div class="row"><button class="btn primary" id="go-pra">Empezar práctica</button><span class="small muted" id="p-avail"></span></div>
+  </section>`;
+  updAvail();
+}
+function praIds() {
+  const failed = new Set(failedIds());
+  return pool().filter(q => praCfg.sel.has(q.bloque) && (praCfg.estado === "todas" || (praCfg.estado === "falladas" ? failed.has(q.id) : !S.stats[q.id]))).map(q => q.id);
+}
+function updAvail() { const e = $("#p-avail"); if (e) e.textContent = `${praIds().length} preguntas disponibles con este filtro`; }
+function readPra() {
+  if (!praCfg) return;
+  if ($("#p-n")) praCfg.n = Math.max(1, +$("#p-n").value || praCfg.n);
+  if ($("#p-est")) praCfg.estado = $("#p-est").value;
+  if ($("#p-imm")) praCfg.immediate = $("#p-imm").checked;
+}
+document.addEventListener("change", e => {
+  if (e.target.dataset.blk !== undefined) { e.target.checked ? praCfg.sel.add(e.target.dataset.blk) : praCfg.sel.delete(e.target.dataset.blk); readPra(); updAvail(); }
+  if (e.target.id === "p-est" || e.target.id === "p-imm") { readPra(); updAvail(); }
+  if (e.target.id === "s-exam") readSim();
+});
+document.addEventListener("click", e => {
+  if (e.target.id === "b-all" || e.target.id === "b-none") {
+    readPra();
+    const all = [...document.querySelectorAll("[data-blk]")].map(x => x.dataset.blk);
+    praCfg.sel = new Set(e.target.id === "b-all" ? all : []); vPractica();
+  }
+  if (e.target.id === "go-pra") {
+    readPra();
+    const ids = shuffle(praIds()).slice(0, praCfg.n);
+    if (!ids.length) { $("#p-avail").textContent = "No hay preguntas con ese filtro. Cambia la selección."; return; }
+    start({ kind: "pra", tab: "practica", title: "Práctica por norma", ids, limitSec: 0, pen: S.cfg.pen, immediate: praCfg.immediate });
+  }
+});
+
+/* ---------- falladas ---------- */
+function vFalladas() {
+  const ids = failedIds().filter(id => S.perfil === "ambos" || BY[id].perfil === S.perfil);
+  $("#app").innerHTML = `
+  <section class="stack"><div><span class="eyebrow">Repaso</span><h1>Preguntas falladas</h1></div><div class="row">${perfilSeg()}</div></section>
+  <section class="panel stack">
+    ${ids.length ? `<p><b>${ids.length}</b> preguntas en las que tu último intento fue un error. Al acertarlas salen de esta lista.</p>
+      <div class="row"><button class="btn primary" id="go-fall">Repasar ahora</button></div>
+      <div class="scroll">${ids.slice(0, 60).map(id => `<div class="small" style="padding:5px 0;border-top:1px solid var(--line)"><span class="mono muted">${esc(srcOf(BY[id]))}</span><br>${esc(BY[id].stem.slice(0, 140))}${BY[id].stem.length > 140 ? "…" : ""}</div>`).join("")}</div>`
+      : `<p>Todavía no tienes falladas para este perfil. Haz un simulacro o una práctica y las preguntas erróneas aparecerán aquí.</p>`}
+  </section>`;
+}
+document.addEventListener("click", e => {
+  if (e.target.id === "go-fall") {
+    const ids = shuffle(failedIds().filter(id => S.perfil === "ambos" || BY[id].perfil === S.perfil));
+    start({ kind: "fall", tab: "falladas", title: "Repaso de falladas", ids, limitSec: 0, pen: S.cfg.pen, immediate: true });
+  }
+});
+
+/* ---------- ejecución ---------- */
+function start(cfg) {
+  run = Object.assign({ ans: {}, flags: new Set(), i: 0, t0: Date.now(), done: false, checked: {}, askSubmit: false }, cfg);
+  renderRun();
+  if (run.limitSec) { stopTimer(); timerId = setInterval(tick, 1000); tick(); }
+}
+function stopTimer() { if (timerId) clearInterval(timerId); timerId = null; }
+function remaining() { return Math.max(0, run.limitSec - Math.floor((Date.now() - run.t0) / 1000)); }
+function fmt(s) { const m = Math.floor(s / 60), r = s % 60; return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`; }
+function tick() {
+  if (!run || run.done) return stopTimer();
+  const r = remaining(), t = $("#timer");
+  if (t) { t.textContent = fmt(r); t.classList.toggle("low", r <= 300); }
+  if (r <= 0) submit(true);
+}
+function renderRun() {
+  renderTabs();
+  const q = BY[run.ids[run.i]], total = run.ids.length;
+  const ans = run.ans[q.id], shown = run.immediate && run.checked[q.id];
+  const answered = Object.keys(run.ans).length;
+  $("#app").innerHTML = `
+  <section class="runbar">
+    <div><span class="eyebrow">${esc(run.title)}</span><div class="small muted">${answered} de ${total} contestadas</div></div>
+    ${run.limitSec ? `<div class="timer" id="timer" aria-label="Tiempo restante">${fmt(remaining())}</div>` : ""}
+  </section>
+  <p class="note" id="leave-note" hidden>Estás en mitad de un ejercicio. Pulsa otra vez una pestaña para abandonarlo sin guardar.</p>
+  <section class="panel">
+    <div class="qhead"><span class="qnum">Pregunta ${run.i + 1} / ${total}</span>
+      <span class="row" style="gap:6px">${q.norma ? `<span class="tag norma">${esc(q.norma)}</span>` : `<span class="tag">${esc(q.bloque)}</span>`}</span></div>
+    <p class="stem">${esc(q.stem)}</p>
+    <div class="opts" role="group" aria-label="Opciones de respuesta">${["A", "B", "C", "D"].map(L => {
+      let cls = "";
+      if (shown) cls = L === q.ans ? "right" : (L === ans ? "wrong" : "");
+      const mk = shown ? (L === q.ans ? "Correcta" : (L === ans ? "Tu respuesta" : "")) : "";
+      return `<button class="opt ${cls}" data-opt="${L}" aria-pressed="${ans === L}" ${shown ? "disabled" : ""}><span class="bubble">${L}</span><span class="otxt">${esc(q.opts[L])}</span>${mk ? `<span class="mk">${mk}</span>` : ""}</button>`;
+    }).join("")}</div>
+    ${shown ? feedback(q, ans) : ""}
+    <div class="row" style="margin-top:14px;justify-content:space-between">
+      <div class="row"><button class="btn" id="prev" ${run.i === 0 ? "disabled" : ""}>Anterior</button><button class="btn" id="next" ${run.i === total - 1 ? "disabled" : ""}>Siguiente</button></div>
+      <div class="row">
+        ${!run.immediate ? `<button class="btn" id="clear" ${ans ? "" : "disabled"}>Dejar en blanco</button>` : ""}
+        <button class="btn" id="flag">${run.flags.has(q.id) ? "Quitar marca" : "Marcar para revisar"}</button></div>
+    </div>
+  </section>
+  <section class="panel stack">
+    <div class="qnav" role="group" aria-label="Ir a la pregunta">${run.ids.map((id, k) => {
+      let c = "";
+      if (run.immediate && run.checked[id]) c = run.ans[id] === BY[id].ans ? "okk" : "koo"; else if (run.ans[id]) c = "done";
+      return `<button class="${c} ${k === run.i ? "cur" : ""} ${run.flags.has(id) ? "flag" : ""}" data-q="${k}" aria-label="Pregunta ${k + 1}">${k + 1}</button>`;
+    }).join("")}</div>
+    ${run.askSubmit ? `<div class="confirm stack"><p>${total - answered ? `Te quedan <b>${total - answered}</b> sin contestar (puntúan 0, sin penalización). ` : ""}¿Entregar ahora?</p>
+      <div class="row"><button class="btn primary" id="submit-yes">Sí, entregar</button><button class="btn" id="submit-no">Seguir</button></div></div>`
+      : `<div class="row"><button class="btn primary" id="submit">${run.kind === "sim" ? "Entregar examen" : "Terminar y ver resultado"}</button></div>`}
+  </section>`;
+}
+function feedback(q, ans) {
+  const ok = ans === q.ans;
+  return `<div class="fb ${ok ? "ok" : "ko"}"><b>${ok ? "Correcto." : `Incorrecto. La respuesta oficial es la ${q.ans}.`}</b></div>
+  <div class="official">${esc(q.norma || q.bloque)} · Corrección según la plantilla oficial de ${esc(srcOf(q))}: <b>${q.ans}</b>.${q.nota ? " " + esc(q.nota) : ""}</div>`;
+}
+document.addEventListener("click", e => {
+  if (!run || run.done) return;
+  const o = e.target.closest("[data-opt]");
+  if (o && !o.disabled) {
+    const q = BY[run.ids[run.i]];
+    if (run.immediate) { if (run.checked[q.id]) return; run.ans[q.id] = o.dataset.opt; run.checked[q.id] = true; }
+    else if (run.ans[q.id] === o.dataset.opt) delete run.ans[q.id];
+    else run.ans[q.id] = o.dataset.opt;
+    return renderRun();
+  }
+  const n = e.target.closest("[data-q]"); if (n) { run.i = +n.dataset.q; return renderRun(); }
+  const id = e.target.id;
+  if (id === "prev") { run.i--; renderRun(); }
+  if (id === "next") { run.i++; renderRun(); }
+  if (id === "clear") { delete run.ans[run.ids[run.i]]; renderRun(); }
+  if (id === "flag") { const k = run.ids[run.i]; run.flags.has(k) ? run.flags.delete(k) : run.flags.add(k); renderRun(); }
+  if (id === "submit") { run.askSubmit = true; renderRun(); }
+  if (id === "submit-no") { run.askSubmit = false; renderRun(); }
+  if (id === "submit-yes") submit(false);
+});
+document.addEventListener("keydown", e => {
+  if (!run || run.done || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  const L = e.key.toUpperCase();
+  if ("ABCD".includes(L) && L.length === 1) { const b = $(`[data-opt="${L}"]`); if (b && !b.disabled) b.click(); }
+  if (e.key === "ArrowRight" && run.i < run.ids.length - 1) { run.i++; renderRun(); }
+  if (e.key === "ArrowLeft" && run.i > 0) { run.i--; renderRun(); }
+});
+
+/* ---------- corrección y resultado ---------- */
+function grade() {
+  let ok = 0, ko = 0, bl = 0;
+  run.ids.forEach(id => { const a = run.ans[id]; if (!a) bl++; else if (a === BY[id].ans) ok++; else ko++; });
+  const n = run.ids.length;
+  const net = Math.max(0, ok - ko * run.pen);
+  return { ok, ko, bl, n, net, nota5: net / n * 5 };
+}
+function submit(auto) {
+  stopTimer(); run.done = true; run.auto = auto;
+  const g = run.res = grade(); run.secs = Math.floor((Date.now() - run.t0) / 1000);
+  run.ids.forEach(id => {
+    const a = run.ans[id]; if (!a) return;
+    const s = S.stats[id] = S.stats[id] || { ok: 0, ko: 0, last: "" };
+    if (a === BY[id].ans) { s.ok++; s.last = "ok"; } else { s.ko++; s.last = "ko"; }
+  });
+  S.hist.push({ t: Date.now(), kind: run.kind, title: run.title, n: g.n, ok: g.ok, ko: g.ko, bl: g.bl, pen: run.pen, nota5: +g.nota5.toFixed(2), secs: run.secs, perfil: S.perfil });
+  S.hist = S.hist.slice(-200); save();
+  run.filter = "todas"; renderResult();
+}
+function renderResult() {
+  renderTabs();
+  const g = run.res, docentes = run.ids.every(id => BY[id].perfil === "docentes");
+  const pass = g.nota5 >= 2.5;
+  const list = run.ids.map((id, k) => ({ q: BY[id], k, a: run.ans[id] })).filter(x => run.filter === "todas" || (run.filter === "falladas" && x.a && x.a !== x.q.ans) || (run.filter === "blanco" && !x.a) || (run.filter === "errores" && (!x.a || x.a !== x.q.ans)));
+  $("#app").innerHTML = `
+  <section class="panel stack">
+    <span class="eyebrow">${esc(run.title)}${run.auto ? " · tiempo agotado" : ""}</span>
+    <div class="score"><div><div class="big">${g.nota5.toFixed(2).replace(".", ",")}<span class="muted" style="font-size:1.1rem"> / 5</span></div></div>
+      ${docentes && run.kind === "sim" ? `<span class="pill ${pass ? "ok" : "ko"}">${pass ? "Supera el mínimo de 2,5" : "No alcanza el mínimo de 2,5"}</span>` : ""}</div>
+    <div class="counts"><div><b style="color:var(--ok)">${g.ok}</b><span class="small muted">aciertos</span></div><div><b style="color:var(--ko)">${g.ko}</b><span class="small muted">errores</span></div><div><b>${g.bl}</b><span class="small muted">en blanco</span></div><div><b>${fmt(run.secs)}</b><span class="small muted">tiempo</span></div></div>
+    <p class="small muted">Puntuación = (aciertos − errores × ${run.pen === 0 ? "0" : run.pen === 0.2 ? "1/5" : run.pen === 0.25 ? "1/4" : "1/3"}) ÷ ${g.n} preguntas × 5. Las respuestas en blanco no penalizan.</p>
+    <div class="row"><button class="btn primary" data-go="${run.tab}">Nuevo intento</button><button class="btn" data-go="falladas">Ir a falladas</button></div>
+  </section>
+  <section class="stack review">
+    <div class="row" style="justify-content:space-between"><h2>Corrección</h2>
+      <div class="seg">${[["todas", "Todas"], ["errores", "Errores y blancos"], ["falladas", "Solo errores"]].map(([k, l]) => `<button data-rf="${k}" aria-pressed="${run.filter === k}">${l}</button>`).join("")}</div></div>
+    ${list.map(({ q, k, a }) => `
+    <article class="panel">
+      <div class="qhead"><span class="qnum">${k + 1}.</span><span class="row" style="gap:6px">${a ? (a === q.ans ? '<span class="pill ok">Acierto</span>' : '<span class="pill ko">Error</span>') : '<span class="pill" style="background:var(--warn-soft);color:var(--warn)">En blanco</span>'}${q.norma ? `<span class="tag norma">${esc(q.norma)}</span>` : `<span class="tag">${esc(q.bloque)}</span>`}</span></div>
+      <p class="stem">${esc(q.stem)}</p>
+      <div class="opts">${["A", "B", "C", "D"].map(L => `<div class="opt ${L === q.ans ? "right" : (L === a ? "wrong" : "")}"><span class="bubble">${L}</span><span class="otxt">${esc(q.opts[L])}</span>${L === q.ans ? '<span class="mk">Correcta</span>' : (L === a ? '<span class="mk">Tu respuesta</span>' : "")}</div>`).join("")}</div>
+      <div class="official">Plantilla oficial de <b>${esc(srcOf(q))}</b>: respuesta <b>${q.ans}</b>.${q.nota ? " " + esc(q.nota) : ""}${q.ocr ? " Texto transcrito por reconocimiento óptico de un PDF escaneado: si ves una errata, contrástala con el original (la respuesta oficial es fiable)." : ""}</div>
+    </article>`).join("") || `<div class="panel"><p>No hay preguntas en este filtro.</p></div>`}
+  </section>`;
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-rf]"); if (b && run && run.done) { run.filter = b.dataset.rf; renderResult(); } });
+
+/* ---------- progreso ---------- */
+function vProgreso() {
+  const byB = {};
+  Object.entries(S.stats).forEach(([id, s]) => { const q = BY[id]; if (!q) return; const b = byB[q.bloque] = byB[q.bloque] || { ok: 0, ko: 0 }; b.ok += s.ok; b.ko += s.ko; });
+  const rows = Object.entries(byB).map(([b, v]) => ({ b, ...v, tot: v.ok + v.ko, pct: v.ok / (v.ok + v.ko) })).sort((a, b) => a.pct - b.pct);
+  const last = S.hist.slice(-12).reverse();
+  $("#app").innerHTML = `
+  <section class="stack"><div><span class="eyebrow">Progreso</span><h1>Tus resultados</h1></div></section>
+  <section class="panel stack"><h2>Acierto por norma</h2>
+    ${rows.length ? `<div>${rows.map(r => `<div class="barline"><span>${esc(r.b)}</span><div class="meter ${r.pct < .5 ? "lowm" : r.pct < .75 ? "midm" : ""}" role="img" aria-label="${Math.round(r.pct * 100)}% de acierto"><i style="width:${Math.round(r.pct * 100)}%"></i></div><span class="mono">${Math.round(r.pct * 100)}% <span class="muted small">(${r.tot})</span></span></div>`).join("")}</div><p class="small muted">Ordenado de peor a mejor. Entre paréntesis, respuestas contestadas.</p>` : `<p class="muted">Sin datos todavía. Completa un intento para ver tu acierto por norma.</p>`}
+  </section>
+  <section class="panel stack"><h2>Últimos intentos</h2>
+    ${last.length ? `<div class="tw"><table><thead><tr><th>Fecha</th><th>Ejercicio</th><th>Aciertos</th><th>Errores</th><th>Blanco</th><th>Nota /5</th><th>Tiempo</th></tr></thead><tbody>${last.map(h => `<tr><td class="mono">${new Date(h.t).toLocaleString("es-ES", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</td><td>${esc(h.title)}</td><td class="mono">${h.ok}</td><td class="mono">${h.ko}</td><td class="mono">${h.bl}</td><td class="mono"><b>${String(h.nota5.toFixed(2)).replace(".", ",")}</b></td><td class="mono">${fmt(h.secs)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="muted">Aún no has completado ningún intento.</p>`}
+  </section>
+  <section class="panel stack"><h2>Copia de seguridad</h2>
+    <p class="small muted">Tus resultados se guardan solo en este navegador. Para llevarlos a otro dispositivo, copia el texto y pégalo allí en «Importar».</p>
+    <textarea id="bk" aria-label="Datos de progreso"></textarea>
+    <div class="row"><button class="btn" id="bk-copy">Exportar y copiar</button><button class="btn" id="bk-imp">Importar el texto</button><button class="btn danger" id="bk-del">Borrar progreso</button><span class="small muted" id="bk-msg"></span></div>
+  </section>`;
+}
+document.addEventListener("click", async e => {
+  const m = $("#bk-msg"); const t = $("#bk");
+  if (e.target.id === "bk-copy") {
+    t.value = JSON.stringify({ hist: S.hist, stats: S.stats, cfg: S.cfg }); t.select();
+    try { await navigator.clipboard.writeText(t.value); m.textContent = "Copiado."; } catch (x) { m.textContent = "Selecciona el texto y cópialo."; }
+  }
+  if (e.target.id === "bk-imp") {
+    try { const d = JSON.parse(t.value); if (!d.stats || !d.hist) throw 0; S.hist = d.hist; S.stats = d.stats; S.cfg = d.cfg || S.cfg; save(); m.textContent = "Importado."; setTimeout(() => go("progreso"), 500); } catch (x) { m.textContent = "El texto no es una copia válida."; }
+  }
+  if (e.target.id === "bk-del") {
+    if (e.target.dataset.sure) { S.hist = []; S.stats = {}; save(); go("progreso"); }
+    else { e.target.dataset.sure = 1; e.target.textContent = "Pulsa otra vez para borrar"; }
+  }
+});
+
+/* ---------- utilidades de las secciones informativas ---------- */
+const pc = (x, d = 1) => (x * 100).toFixed(d).replace(".", ",") + " %";
+const buscaBoe = q => "https://www.google.com/search?q=" + encodeURIComponent("site:boe.es " + q);
+const lnk = (t, u) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`;
+const noData = () => `<section class="panel"><p class="muted">No se han podido cargar los datos de esta sección (stats.json / info.json). Recarga la página.</p></section>`;
+let convPerfil = null, convTab = "resumen", stView = "pct", stAll = false, normQ = "";
+
+/* ---------- convocatorias ---------- */
+function vConvocatorias() {
+  if (!INFO) { $("#app").innerHTML = noData(); return; }
+  if (!convPerfil) convPerfil = S.perfil === "asesores" ? "asesores" : "docentes";
+  const list = INFO.conv[convPerfil], R = INFO.resumen;
+  const nombre = convPerfil === "docentes" ? "personal docente" : "asesorías técnicas";
+  const head = `
+  <section class="stack"><div><span class="eyebrow">Convocatorias</span><h1>Concursos de méritos en el exterior</h1>
+    <p class="muted" style="margin-top:6px;max-width:62ch">Datos de la convocatoria actual y de las tres anteriores. Cada dato procede de los textos oficiales o de las fuentes enlazadas; lo que no he podido comprobar figura como «no verificado».</p></div>
+    <div class="row"><div class="seg" role="group" aria-label="Perfil">${[["docentes", "Personal docente"], ["asesores", "Asesorías técnicas"]].map(([k, l]) => `<button data-cperfil="${k}" aria-pressed="${convPerfil === k}">${l}</button>`).join("")}</div>
+    <div class="seg" role="group" aria-label="Vista">${[["resumen", "Resumen para candidatos"], ["cuatro", "Las cuatro convocatorias"], ["comp", "Comparativa y perspectiva"]].map(([k, l]) => `<button data-ctab="${k}" aria-pressed="${convTab === k}">${l}</button>`).join("")}</div></div></section>`;
+  let body = "";
+  if (convTab === "resumen") {
+    body = resumenHtml(convPerfil);
+  } else if (convTab === "cuatro") {
+    body = `<section class="stack">${list.map(c => `
+    <article class="cv-card ${c.tag === "Actual" ? "actual" : ""}">
+      <div class="row" style="justify-content:space-between"><h2>Curso ${esc(c.curso)}</h2><span class="pill ${c.tag === "Actual" ? "ok" : ""}" ${c.tag === "Actual" ? "" : 'style="background:var(--accent-soft);color:var(--accent)"'}>${esc(c.tag)}</span></div>
+      <div class="row" style="align-items:baseline;gap:8px"><span class="big-n">${c.plazas}</span><span class="muted">plazas de ${nombre}</span></div>
+      <p class="small">${esc(c.estado)}</p>
+      <dl class="kv">
+        <dt>Convocatoria</dt><dd>${lnk(c.res, c.boeUrl)} · ${esc(c.boe)}</dd>
+        <dt>Plazas</dt><dd>${esc(c.desglose)}</dd>
+        <dt>Plazo de solicitud</dt><dd>${esc(c.plazo)}</dd>
+        <dt>Examen</dt><dd>${esc(c.examen)}${c.exam && STATS ? ` · <a href="#" data-stconv="${esc(c.exam)}">ver sus preguntas en Estadísticas</a>` : ""}</dd>
+        <dt>Permanencia</dt><dd>${esc(c.perm)}</dd>
+        ${c.nov.length ? `<dt>Novedades</dt><dd><ul class="clean">${c.nov.map(x => `<li>${esc(x)}</li>`).join("")}</ul></dd>` : ""}
+        ${c.ext ? `<dt>Datos de terceros</dt><dd>${esc(c.ext)}</dd>` : ""}
+        <dt>Fuentes</dt><dd>${c.src.map(([t, u]) => lnk(t, u)).join(" · ")}</dd>
+      </dl></article>`).join("")}</section>`;
+  } else {
+    const C = INFO.comparativa;
+    body = `
+    <section class="panel stack"><h2>Lo que cambia de la actual a las tres anteriores</h2>
+      <div class="tw"><table class="cmp"><thead><tr><th></th>${C.cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead>
+      <tbody>${C.rows.map(r => `<tr>${r.map(x => `<td>${esc(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+      <p class="small muted">Las plazas son las de cada convocatoria, sin descontar las que quedaron desiertas. Las fechas de examen proceden de la web de Acción Educativa Exterior y de los cuestionarios publicados.</p></section>
+    <section class="panel stack"><h2>Análisis de las plazas: ${nombre}</h2>
+      <div class="stack">${INFO.perspectiva[convPerfil].map(p => `<p>${esc(p.trim())}</p>`).join("")}</div>
+      <div>${list.slice().reverse().map(c => `<div class="barline"><span>Curso ${esc(c.curso)}</span><div class="meter" role="img" aria-label="${c.plazas} plazas"><i style="width:${c.plazas / Math.max(...list.map(x => x.plazas)) * 100}%"></i></div><span class="mono">${c.plazas}</span></div>`).join("")}</div></section>
+    <section class="panel stack"><h2>Cómo se relacionan con los exámenes del banco</h2>
+      <div class="tw"><table class="cmp"><thead><tr><th>Examen del banco</th><th>Convocatoria</th></tr></thead><tbody>${INFO.mapa.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join("")}</tbody></table></div></section>`;
+  }
+  $("#app").innerHTML = head + body;
+}
+document.addEventListener("click", e => {
+  const p = e.target.closest("[data-cperfil]"); if (p) { convPerfil = p.dataset.cperfil; vConvocatorias(); return; }
+  const t = e.target.closest("[data-ctab]"); if (t) { convTab = t.dataset.ctab; vConvocatorias(); window.scrollTo(0, 0); return; }
+  const g = e.target.closest("[data-gox]"); if (g) { e.preventDefault(); go(g.dataset.gox); return; }
+  const sc = e.target.closest("[data-stconv]");
+  if (sc) { e.preventDefault(); S.perfil = sc.dataset.stconv.startsWith("Docentes") ? "docentes" : "asesores"; simCfg = null; praCfg = null; save(); go("estadisticas"); }
+});
+
+/* ---------- resumen para candidatos ---------- */
+const BAR_KEY = "simulacros-baremo-v1";
+let BAR = {}; try { BAR = JSON.parse(localStorage.getItem(BAR_KEY) || "{}"); } catch (e) { BAR = {}; }
+const barSave = () => { try { localStorage.setItem(BAR_KEY, JSON.stringify(BAR)); } catch (e) {} };
+const f2 = x => (Math.round(x * 100) / 100).toFixed(2).replace(".", ",");
+function barCalc(pf) {
+  const R = INFO.resumen2[pf], V = BAR[pf] || {}; let tot = 0; const out = { aps: [], it: {} };
+  R.baremo.forEach(ap => {
+    let sa = 0; const subs = [];
+    ap.subs.forEach(sb => {
+      let ss = 0;
+      sb.items.forEach(it => {
+        const v = V[it.k]; let p = 0;
+        if (it.m === "fix") p = v ? it.p : 0;
+        else if (it.m === "unit") p = (Number(v) || 0) * it.p;
+        else { const a = (v && Number(v[0])) || 0, b = (v && Number(v[1])) || 0; p = (Math.floor(a / 8) + Math.floor(b / 12)) * 0.1; if (it.n) p = Math.min(p, it.n); }
+        out.it[it.k] = p; ss += p;
+      });
+      if (sb.max != null) ss = Math.min(ss, sb.max);
+      subs.push(ss); sa += ss;
+    });
+    sa = Math.min(sa, ap.max); out.aps.push({ pts: sa, subs }); tot += sa;
+  });
+  out.total = Math.min(tot, 10); return out;
+}
+function barRefresh(pf) {
+  const R = INFO.resumen2[pf], c = barCalc(pf), set = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+  set("bt-total", f2(c.total));
+  R.baremo.forEach((ap, i) => {
+    set("bt-ap-" + i, `${f2(c.aps[i].pts)} / ${f2(ap.max)}`);
+    const m = document.getElementById("bm-" + i); if (m) m.style.width = (c.aps[i].pts / ap.max * 100) + "%";
+    ap.subs.forEach((sb, j) => { if (sb.max != null) set(`bt-sub-${i}-${j}`, `${f2(c.aps[i].subs[j])} / ${f2(sb.max)}`); sb.items.forEach(it => set("bt-it-" + it.k, f2(c.it[it.k]))); });
+  });
+  const mt = document.getElementById("bm-total"); if (mt) mt.style.width = (c.total / 10 * 100) + "%";
+}
+function barHtml(pf) {
+  const R = INFO.resumen2[pf], V = BAR[pf] || {}, c = barCalc(pf);
+  const item = it => {
+    const v = V[it.k];
+    let ctl;
+    if (it.m === "fix") ctl = `<label class="chk"><input type="checkbox" data-bk="${esc(it.k)}" ${v ? "checked" : ""}><span><span class="mono">${esc(it.k)}</span> · ${esc(it.t)} <span class="mono muted">(${f2(it.p)})</span></span></label>`;
+    else if (it.m === "unit") ctl = `<div><div><span class="mono">${esc(it.k)}</span> · ${esc(it.t)} <span class="mono muted">(${f2(it.p)} por cada uno)</span></div><div class="bk-in"><label for="bi-${esc(it.k)}">Cuántos (${esc(it.u)})</label><input type="number" min="0" step="1" id="bi-${esc(it.k)}" data-bk="${esc(it.k)}" value="${v ? esc(v) : ""}" placeholder="0"></div></div>`;
+    else ctl = `<div><div><span class="mono">${esc(it.k)}</span> · ${esc(it.t)}</div><div class="bk-in"><label for="bi-${esc(it.k)}-0">Horas de dirección, coordinación o impartición</label><input type="number" min="0" step="1" id="bi-${esc(it.k)}-0" data-bk="${esc(it.k)}" data-bp="0" value="${v && v[0] ? esc(v[0]) : ""}" placeholder="0"><label for="bi-${esc(it.k)}-1">Horas de superación</label><input type="number" min="0" step="1" id="bi-${esc(it.k)}-1" data-bk="${esc(it.k)}" data-bp="1" value="${v && v[1] ? esc(v[1]) : ""}" placeholder="0"></div></div>`;
+    return `<div class="bk-it">${ctl}<div style="text-align:right"><span class="mono" id="bt-it-${esc(it.k)}">${f2(c.it[it.k])}</span><br><span class="small muted">${esc(it.d)}</span></div></div>`;
+  };
+  return `
+  <div class="bk-sum" aria-live="polite"><div class="row" style="justify-content:space-between;align-items:baseline"><b>Tu fase general estimada</b><span class="big-n"><span id="bt-total">${f2(c.total)}</span> <span class="muted" style="font-size:1rem">/ 10</span></span></div>
+    <div class="meter" role="img" aria-label="Puntuación total"><i id="bm-total" style="width:${c.total * 10}%"></i></div>
+    ${R.baremo.map((ap, i) => `<div class="barline"><span>${esc(ap.n)}</span><div class="meter"><i id="bm-${i}" style="width:${c.aps[i].pts / ap.max * 100}%"></i></div><span class="mono" id="bt-ap-${i}">${f2(c.aps[i].pts)} / ${f2(ap.max)}</span></div>`).join("")}</div>
+  ${R.baremo.map((ap, i) => `<div class="stack"><h3>${esc(ap.n)} <span class="mono muted" style="font-weight:400">(máx. ${f2(ap.max)})</span></h3>
+    ${ap.nota ? `<p class="small muted">${esc(ap.nota)}</p>` : ""}
+    ${ap.subs.map((sb, j) => `${sb.n ? `<div class="row" style="justify-content:space-between"><b>${esc(sb.n)}</b><span class="mono small" id="bt-sub-${i}-${j}">${f2(c.aps[i].subs[j])} / ${f2(sb.max)}</span></div>` : ""}${sb.items.map(item).join("")}`).join("")}</div>`).join("")}
+  <div class="row"><button class="btn" id="bk-reset">Borrar mis marcas</button><span class="small muted">Se guardan solo en este navegador. Es una estimación: cada mérito solo puntúa en un apartado, y la Administración contrasta la documentación.</span></div>`;
+}
+
+const idiTxt = o => o.idi && o.idi.length ? o.idi.map(x => `${x.l} ${x.n}`).join(" o ") : "—";
+const ofTable = L => `<div class="tw"><table><thead><tr><th class="nm">Centro</th><th>Cuerpos y especialidades</th><th>Plazas</th><th>Idioma (elige uno)</th></tr></thead><tbody>${L.map(o => `<tr><td class="nm" style="white-space:normal">${esc(o.nm)}<br><span class="small muted">${o.loc && o.loc !== "—" ? esc(o.loc) + " · " : ""}${esc(o.t)} · <span class="mono">${esc(o.cod)}</span></span></td><td style="white-space:normal">${o.gs.map(g => `<b>${esc(g.c)}</b>: ${g.e.map(esc).join(", ")}`).join("<br>")}${o.obs && o.obs.length ? `<br><span class="small muted">${o.obs.map(esc).join(" ")}</span>` : ""}</td><td class="mono">${o.n}</td><td style="white-space:normal">${esc(idiTxt(o))}</td></tr>`).join("")}</tbody></table></div>`;
+const ofPaisHtml = of => { const byP = {}; of.forEach(o => (byP[o.pais] = byP[o.pais] || []).push(o)); return Object.keys(byP).sort((a, b) => a.localeCompare(b, "es")).map(pa => { const L = byP[pa], n = L.reduce((a, o) => a + o.n, 0); return `<details class="pz"><summary>${esc(pa)} · ${n} plaza${n > 1 ? "s" : ""}</summary>${ofTable(L)}</details>`; }).join(""); };
+const ofTableA = L => `<div class="tw"><table><thead><tr><th class="nm">Asesoría</th><th>Cuerpos y especialidades</th><th>Plazas</th><th>Idioma (elige uno)</th></tr></thead><tbody>${L.map(o => `<tr><td class="nm" style="white-space:normal">${esc(o.nm)}<br><span class="small muted mono">${esc(o.cod)}</span></td><td style="white-space:normal">${o.g.map(g => `<b>${esc(g.c)}</b>: ${g.e.map(esc).join(", ")}`).join("<br>")}</td><td class="mono">${o.n}</td><td style="white-space:normal">${esc(idiTxt(o))}</td></tr>`).join("")}</tbody></table></div>`;
+const ofPaisHtmlA = of => { const byP = {}; of.forEach(o => (byP[o.pais] = byP[o.pais] || []).push(o)); return Object.keys(byP).sort((a, b) => a.localeCompare(b, "es")).map(pa => { const L = byP[pa], n = L.reduce((a, o) => a + o.n, 0); return `<details class="pz"><summary>${esc(pa)} · ${n} plaza${n > 1 ? "s" : ""}</summary>${ofTableA(L)}</details>`; }).join(""); };
+function vacantesHtml(pf, R2) {
+  const P = PUESTOS;
+  let h = `<ul class="clean">${R2.destino.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+  if (!P) return h + `<p class="muted">${PUESTOS_VIEJO ? "El archivo puestos.json de la web es de una versión anterior y no coincide con index.html: súbelo de nuevo (sobrescribiendo) y recarga con Ctrl+F5." : "No se ha podido cargar el detalle de plazas (puestos.json)."}</p>`;
+  const go = `<p class="small muted">El detalle de cada puesto, su historial y cuándo vuelve al concurso está en <a href="#" data-gopu="1">Estadísticas · Puestos y plazas</a>.</p>`;
+  if (pf === "docentes") {
+    const of = P.oferta, tipos = [["Centro", "Centros (titularidad del Estado o mixta)"], ["Sección", "Secciones españolas en centros extranjeros"], ["Escuela Europea", "Escuelas Europeas"], ["ALCE", "Agrupaciones y aulas de lengua y cultura españolas"]];
+    const cnt = (t, g) => of.filter(o => o.t === t && (!g || o.g === g)).reduce((a, o) => a + o.n, 0);
+    const tot = of.reduce((a, o) => a + o.n, 0);
+    h += `<h3>Plazas de la convocatoria 2026-27 por tipo</h3><div class="tw"><table><thead><tr><th class="nm">Tipo de plaza</th><th>Secundaria y EOI</th><th>Maestros</th><th>Total</th></tr></thead><tbody>
+      ${tipos.map(([t, l]) => `<tr><td class="nm">${l}</td><td class="mono">${cnt(t, "S")}</td><td class="mono">${cnt(t, "M")}</td><td class="mono">${cnt(t)}</td></tr>`).join("")}
+      <tr><td class="nm"><b>Total</b></td><td class="mono"><b>${cnt("", "S") || of.filter(o => o.g === "S").reduce((a, o) => a + o.n, 0)}</b></td><td class="mono"><b>${of.filter(o => o.g === "M").reduce((a, o) => a + o.n, 0)}</b></td><td class="mono"><b>${tot}</b></td></tr></tbody></table></div>
+      <h3>Destinos</h3><p class="small muted">Anexo I del BOE de 31/10/2026, tal como figura: centro, cuerpos y especialidades, plazas e idiomas. En las plazas con varios idiomas hay que elegir uno. Las ALCE no indican localidad.</p>${ofPaisHtml(of)}<p class="small muted">${lnk("Convocatoria en el BOE", "https://boe.es/boe/dias/2026/10/31/pdfs/BOE-A-2026-22807.pdf")}</p>` + go;
+  } else {
+    const oa = P.ofertaA, v = P.meta.validacion;
+    const nPais = new Set(oa.map(o => o.pais)).size;
+    h += `<h3>Plazas de la convocatoria 2026-27</h3><p>${oa.reduce((a, o) => a + o.n, 0)} plazas de asesoría técnica en ${nPais} países, repartidas en ${oa.length} puestos del Anexo I. Dos están abiertas a Maestros (Portugal y una de Reino Unido) y una a Inspectores de Educación (Marruecos).</p>${ofPaisHtmlA(oa)}
+      <p class="small muted">Notas del Anexo I: la asesoría de Costa de Marfil depende de la Consejería de Marruecos; las de Canadá dependen de la Agregaduría de Educación en Canadá y, a su vez, de la Consejería en Estados Unidos y Canadá; la incorporación en Estados Unidos exige cumplir los requisitos migratorios. Los códigos de especialidad se han traducido con el Anexo VI. ${lnk("Convocatoria en el BOE", "https://boe.es/boe/dias/2026/10/31/pdfs/BOE-A-2026-22806.pdf")}</p>
+      <p class="small muted">Contraste con mi estimación: a partir de los concursos anteriores había calculado ${v.estA} asesorías para esta convocatoria y ${v.estD} plazas docentes; el BOE trae ${v.realA} y ${v.realD}. De las asesorías, solo ${v.aciertoA} de las ${v.estA} estimadas coinciden con el Anexo I, así que las fechas de vuelta al concurso del resto del análisis son orientativas.</p>` + go;
+  }
+  return h;
+}
+function resumenHtml(pf) {
+  const R2 = INFO.resumen2 && INFO.resumen2[pf];
+  if (!R2) return `<p class="muted">${INFO_VIEJO ? "El archivo info.json de la web es de una versión anterior: súbelo de nuevo (sobrescribiendo) y recarga con Ctrl+F5." : "Sin datos."}</p>`;
+  const P = R2.pruebas;
+  const secs = [["fechas", "Fechas"], ["solicitud", "Cómo solicitar"], ["req", "Requisitos"], ["pruebas", "Pruebas"], ["vac", "Vacantes"], ["bar", "Checklist del baremo"]];
+  const sec = (id, t, inner) => `<section class="panel stack" id="rs-${id}"><h2>${t}</h2>${inner}</section>`;
+  return `
+  <nav class="rs-nav" aria-label="Apartados del resumen">${secs.map(([k, l]) => `<button data-rs="${k}">${l}</button>`).join("")}</nav>
+  ${sec("fechas", "Fechas del proceso", `<dl class="kv">${R2.fechas.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl>`)}
+  ${sec("solicitud", "Cómo realizar la solicitud", `<ol class="steps">${R2.solicitud.map(x => `<li>${esc(x)}</li>`).join("")}</ol><h3>Documentación que hay que aportar</h3><ul class="clean">${R2.docum.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`)}
+  ${sec("req", "Requisitos de los candidatos", `<ul class="clean">${R2.req.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`)}
+  ${sec("pruebas", "Pruebas: detalles y características", `<dl class="kv">${P.fases.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl>
+    <h3>Qué se pregunta en la fase específica</h3><ul class="clean">${P.contenidos.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+    <p class="small">${esc(P.perfilTxt)}</p>${P.perfil.length ? `<details class="pz"><summary>Ver los ${P.perfil.length} criterios del Anexo III</summary><ol class="steps">${P.perfil.map(x => `<li>${esc(x)}</li>`).join("")}</ol></details>` : ""}
+    <p class="small muted">Para preparar el test, usa <a href="#" data-gox="estadisticas">Estadísticas</a> (qué normas pesan más) y <a href="#" data-gox="practica">Práctica por norma</a>.</p>`)}
+  ${sec("vac", "Vacantes: tipo de plaza, destino y número", vacantesHtml(pf, R2))}
+  ${sec("bar", "Checklist del baremo de la fase general (máximo 10)", `<p class="small muted">Marca los méritos que tienes y escribe cuántos años, horas o títulos. El total aplica los máximos de cada apartado. Fuente: Anexo II de la convocatoria.</p>${barHtml(pf)}`)}
+  <p class="note">${esc(R2.aviso)}</p><p class="small muted">Fuente: ${esc(R2.fuente)}.</p>`;
+}
+document.addEventListener("click", e => {
+  const r = e.target.closest("[data-rs]"); if (r) { const el = document.getElementById("rs-" + r.dataset.rs); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+  const g = e.target.closest("[data-gopu]"); if (g) { e.preventDefault(); stSec = "puestos"; go("estadisticas"); return; }
+  if (e.target.id === "bk-reset") { delete BAR[convPerfil]; barSave(); vConvocatorias(); }
+});
+document.addEventListener("input", e => {
+  const t = e.target, k = t.dataset && t.dataset.bk; if (!k) return;
+  const V = BAR[convPerfil] = BAR[convPerfil] || {};
+  if (t.type === "checkbox") V[k] = t.checked ? 1 : 0;
+  else if (t.dataset.bp !== undefined) { const a = Array.isArray(V[k]) ? V[k] : [0, 0]; a[+t.dataset.bp] = Math.max(0, Number(t.value) || 0); V[k] = a; }
+  else V[k] = Math.max(0, Number(t.value) || 0);
+  barSave(); barRefresh(convPerfil);
+});
+
+/* ---------- estadísticas ---------- */
+let stSec = "preguntas", puF = { q: "", pais: "", tipo: "", est: "", rm: "", niv: "", esp: "", ord: "", desde: "", n: 60 };
+function vEstadisticas() {
+  if (!STATS) { $("#app").innerHTML = noData(); return; }
+  const secSeg = `<div class="seg" role="group" aria-label="Sección">${[["preguntas", "Preguntas y normativa"], ["puestos", "Puestos y plazas"]].map(([k, l]) => `<button data-stsec="${k}" aria-pressed="${stSec === k}">${l}</button>`).join("")}</div>`;
+  if (stSec === "puestos") { vPuestos(secSeg); return; }
+  const key = S.perfil === "ambos" ? "general" : S.perfil, D = STATS.perfiles[key];
+  const nombre = { general: "docentes y asesores", docentes: "docentes", asesores: "asesores técnicos" }[key];
+  const short = c => c.replace("Docentes ", "Doc. ").replace("Asesores ", "Ase. ").replace("Abril", "Abr").replace("Mayo", "May");
+  const conCita = D.total - D.sin.t;
+  const rows = D.normas, shown = stAll ? rows : rows.slice(0, 20);
+  const top5 = rows.slice(0, 5).reduce((a, r) => a + r.t, 0);
+  const cell = (n, c) => {
+    const tot = D.tot[c], v = n || 0, f = tot ? v / tot : 0;
+    const bg = v ? `background:color-mix(in srgb,var(--accent) ${Math.min(70, Math.round(f * 260))}%,transparent)` : "";
+    return `<td class="heat" style="${bg}">${v ? (stView === "pct" ? pc(f, 0) : v) : "·"}</td>`;
+  };
+  const sinRow = `<tr><td class="nm"><i>Sin norma citada en el enunciado</i></td><td class="mono">${D.sin.t}</td><td class="mono">${pc(D.sin.t / D.total)}</td>${D.convs.map(c => cell(D.sin.p[c], c)).join("")}</tr>`;
+  $("#app").innerHTML = `
+  <section class="stack"><div><span class="eyebrow">Estadísticas</span><h1>Qué normativa se pregunta y con qué peso</h1>
+    <p class="muted" style="margin-top:6px;max-width:62ch">Análisis de las ${D.total} preguntas de los exámenes del banco (${nombre}), incluidas las de reserva.</p></div>
+    <div class="row">${secSeg}${perfilSeg()}</div></section>
+  <section class="stats">
+    <div class="stat"><b>${D.total}</b><span class="small muted">preguntas analizadas</span></div>
+    <div class="stat"><b>${D.convs.length}</b><span class="small muted">convocatorias</span></div>
+    <div class="stat"><b>${rows.length}</b><span class="small muted">normas distintas citadas</span></div>
+    <div class="stat"><b>${pc(top5 / conCita, 0)}</b><span class="small muted">de las preguntas con norma son de las 5 más frecuentes</span></div>
+    <div class="stat"><b>${D.nrep}</b><span class="small muted">preguntas repetidas entre convocatorias</span></div>
+  </section>
+  <section class="panel stack"><div class="row" style="justify-content:space-between"><h2>Peso de cada norma por convocatoria</h2>
+    <div class="seg" role="group" aria-label="Unidad"><button data-stv="pct" aria-pressed="${stView === "pct"}">% de la convocatoria</button><button data-stv="n" aria-pressed="${stView === "n"}">Nº de preguntas</button></div></div>
+    <div class="tw"><table><thead><tr><th class="nm">Norma</th><th>Preg.</th><th>Peso total</th>${D.convs.map(c => `<th title="${esc(c)}">${esc(short(c))}<br><span class="muted" style="font-weight:400">${D.tot[c]}</span></th>`).join("")}</tr></thead>
+    <tbody>${shown.map(r => `<tr><td class="nm" title="${esc(r.m)}">${esc(r.n)}</td><td class="mono">${r.t}</td><td class="mono">${pc(r.t / D.total)}</td>${D.convs.map(c => cell(r.p[c], c)).join("")}</tr>`).join("")}${sinRow}</tbody></table></div>
+    <div class="row">${rows.length > 20 ? `<button class="btn" id="st-all">${stAll ? "Ver solo las 20 primeras" : `Ver las ${rows.length} normas`}</button>` : ""}
+    <span class="small muted">El peso total divide entre todas las preguntas, también las que no citan norma (${pc(D.sin.t / D.total, 0)}). La cifra bajo cada convocatoria es su número de preguntas.</span></div></section>
+  <section class="panel stack"><h2>Artículos y apartados que se repiten</h2>
+    ${D.arts.length ? `<div class="tw"><table><thead><tr><th class="nm">Norma y artículo</th><th>Veces</th><th>Convocatorias</th></tr></thead><tbody>${D.arts.map(a => `<tr><td class="nm">${esc(a.n)} · ${esc(a.a)}</td><td class="mono">${a.t}</td><td style="white-space:normal">${a.c.map(c => esc(short(c))).join(", ")}</td></tr>`).join("")}</tbody></table></div>
+    <p class="small muted">Solo artículos citados de forma expresa en el enunciado, que aparecen en dos o más convocatorias o al menos tres veces.</p>` : `<p class="muted">No hay artículos citados que se repitan en este grupo.</p>`}</section>
+  <section class="panel stack"><h2>Preguntas que han aparecido más de una vez</h2>
+    ${D.reps.length ? D.reps.map(r => `<div class="ent"><span class="small"><b>${esc(r.a)}</b> ↔ <b>${esc(r.b)}</b>${r.n ? ` · <span class="tag norma">${esc(r.n)}</span>` : ""}</span><span>${esc(r.s)}…</span></div>`).join("") : `<p class="muted">No hay preguntas repetidas en este grupo.</p>`}
+    <p class="small muted">Se consideran la misma pregunta cuando enunciado y opciones coinciden al menos en un 85 %.</p></section>
+  <p class="note">El análisis es automático: la norma se toma del primer texto legal que cita el enunciado y las preguntas sin cita se agrupan aparte. Asesores de abril de 2024 entra en el análisis, aunque no está en el simulador por falta de plantilla de respuestas. El libro Excel con el detalle pregunta a pregunta se mantiene aparte.</p>`;
+}
+document.addEventListener("click", e => {
+  const v = e.target.closest("[data-stv]"); if (v) { stView = v.dataset.stv; vEstadisticas(); return; }
+  if (e.target.id === "st-all") { stAll = !stAll; vEstadisticas(); }
+});
+
+/* ---------- puestos y plazas ---------- */
+const MES = ["", "ene.", "feb.", "mar.", "abr.", "may.", "jun.", "jul.", "ago.", "sept.", "oct.", "nov.", "dic."];
+const ymTxt = x => { const [a, m] = x.split("-"); return `${MES[+m]} ${a}`; };
+const perTxt = p => { if (p === "D") return "sin cubrir"; const f = p[0] === "f", [a, b] = p.replace("f", "").split("-"); return f ? `feb. 20${a} – ene. 20${b}` : `sept. 20${a} – ago. 20${b}`; };
+const CUERPO = { S: "Secundaria y FP", I: "EOI", M: "Maestros" };
+const EST_ORD = { vigente: 0, desierta: 1, finalizado: 2, nuevo: 3 };
+const NIV_LBL = { ES: "Profesorado de Secundaria (ESO y Bachillerato)", FP: "Profesorado de FP", M: "Maestros", EOI: "Escuelas Oficiales de Idiomas", INS: "Inspección de Educación" };
+const convLbl = y => `${+y - 1}-${String(y).slice(2)}`;
+let puHelp = false, PUESTOS_VIEJO = false, INFO_VIEJO = false;
+function vPuestos(secSeg) {
+  const P = PUESTOS;
+  if (!P) { $("#app").innerHTML = `<section class="stack"><div class="row">${secSeg}</div></section>` + (PUESTOS_VIEJO ? `<div class="panel"><h2>Archivos desincronizados</h2><p class="muted">El archivo <b>puestos.json</b> publicado es de una versión anterior y no coincide con este <b>index.html</b>. Sube de nuevo <b>puestos.json</b> (sobrescribiendo el existente), espera a que termine GitHub Actions y recarga con Ctrl+F5.</p></div>` : noData()); return; }
+  const perf = S.perfil === "ambos" ? ["D", "A"] : [S.perfil === "docentes" ? "D" : "A"];
+  const nomPerf = { D: "Personal docente", A: "Asesoría técnica" };
+  const inst = {}; P.inst.forEach(i => inst[i.p + i.i] = i);
+  const all = P.rows.filter(r => perf.includes(r.p));
+  const paises = [...new Set(all.map(r => inst[r.p + r.i].pais))].sort((a, b) => a.localeCompare(b, "es"));
+  const tipos = [...new Set(all.map(r => inst[r.p + r.i].t))];
+  const q = puF.q.trim().toLowerCase();
+  const pos = r => r.p === "D" ? `${CUERPO[r.g]} · ${r.e}` : `Asesor/a técnico/a · ${r.e} (${r.g})`;
+  let list = all.filter(r => {
+    const n = inst[r.p + r.i];
+    if (puF.pais && n.pais !== puF.pais) return false;
+    if (puF.tipo && n.t !== puF.tipo) return false;
+    if (puF.est === "cur") { if (!r.cur) return false; } else if (puF.est && r.est !== puF.est) return false;
+    if (puF.niv && !r.niv.includes(puF.niv)) return false;
+    if (puF.esp && !r.es.includes(puF.esp)) return false;
+    if (puF.rm && !(r.rmin || []).includes(puF.rm)) return false;
+    if (q && !(`${n.pais} ${n.loc} ${n.n} ${pos(r)}`.toLowerCase().includes(q))) return false;
+    return true;
+  });
+  const baseCmp = (a, b) => ((a.cur ? 0 : 1) - (b.cur ? 0 : 1)) || (EST_ORD[a.est] - EST_ORD[b.est]) || ((a.rmin || ["9999"])[0].localeCompare((b.rmin || ["9999"])[0])) || inst[a.p + a.i].pais.localeCompare(inst[b.p + b.i].pais, "es") || inst[a.p + a.i].n.localeCompare(inst[b.p + b.i].n, "es") || a.e.localeCompare(b.e, "es");
+  const grp = r => r.cur ? 0 : r.est === "desierta" ? 3 : r.est === "nuevo" ? 2 : 1;   // verde, azules, sin historial, rojas
+  const iN = r => inst[r.p + r.i];
+  const ordCmp = {
+    pos: (a, b) => pos(a).localeCompare(pos(b), "es"),
+    inst: (a, b) => iN(a).n.localeCompare(iN(b).n, "es") || iN(a).loc.localeCompare(iN(b).loc, "es") || iN(a).pais.localeCompare(iN(b).pais, "es"),
+    hist: (a, b) => (grp(a) - grp(b)) || (grp(a) === 1 ? ((a.rmin || ["9999"])[0].localeCompare((b.rmin || ["9999"])[0]) || String([].concat(a.fin || "")[0]).localeCompare(String([].concat(b.fin || "")[0]))) : 0)
+  }[puF.ord];
+  if (ordCmp) list.sort((a, b) => ordCmp(a, b) || baseCmp(a, b)); else list.sort(baseCmp);
+  const ORD_TXT = { pos: "tipo de puesto", inst: "institución, ciudad y país", hist: "historial (convocatoria abierta, azules por próxima vuelta, rojas al final)" };
+  const ordBtn = (k, l) => `<button class="thb" data-ord="${k}" aria-pressed="${puF.ord === k}" title="Ordenar por ${ORD_TXT[k]}">${l}<span aria-hidden="true">${puF.ord === k ? " ▲" : " ↕"}</span></button>`;
+  const vigentes = all.filter(r => r.est === "vigente").length;
+  const nivs = ["ES", "FP", "M", "EOI", "INS"].filter(k => all.some(r => r.niv.includes(k)));
+  if (puF.niv && !nivs.includes(puF.niv)) { puF.niv = ""; puF.esp = ""; }
+  const espCnt = {}; if (puF.niv) all.filter(r => r.niv.includes(puF.niv)).forEach(r => r.es.forEach(x => espCnt[x] = (espCnt[x] || 0) + 1));
+  const espOpts = Object.keys(espCnt).sort((a, b) => a.localeCompare(b, "es"));
+  if (puF.esp && !espOpts.includes(puF.esp)) puF.esp = "";
+  const curPl = all.filter(r => r.cur).reduce((a, r) => a + r.cur.n, 0);
+  const nInst = new Set(all.map(r => r.p + r.i)).size, nPais = paises.length;
+  const rmOpts = [...new Set(all.flatMap(r => r.rmin || []))].sort();
+  // calendario de vuelta al concurso
+  const fut = P.fut.filter(f => perf.includes(f.p));
+  const convs = [...new Set(fut.map(f => f.c))].sort();
+  const maxC = Math.max(1, ...convs.map(c => fut.filter(f => f.c === c).reduce((a, f) => a + f.n, 0)));
+  const calend = convs.map(c => {
+    const L = fut.filter(f => f.c === c), tot = L.reduce((a, f) => a + f.n, 0);
+    const det = Object.entries(L.reduce((m, f) => (m[f.t] = (m[f.t] || 0) + f.n, m), {})).map(([t, n]) => `${t} ${n}`).join(" · ");
+    return `<div class="barline"><span>Convocatoria ${esc(c)}${c === "2026-27" ? ' <span class="pill ok">abierta ahora · oficial</span>' : ' <span class="pill" style="background:var(--warn-soft);color:var(--warn)">estimación</span>'}<br><span class="small muted">${esc(det)}</span></span><div class="meter" role="img" aria-label="${tot} puestos"><i style="width:${tot / maxC * 100}%"></i></div><span class="mono">${tot}</span></div>`;
+  }).join("");
+  // oferta abierta
+  const of = P.oferta;
+  const ofHtml = ofPaisHtml(of);
+  // cobertura
+  const cobRows = perf.flatMap(p => [...P.meta.cob[p]].sort((a, b) => b - a).map(y => {
+    const nota = [P.meta.parcial[y] && p === "D" ? P.meta.parcial[y] : "", p === "A" && P.meta.notasA[y] ? P.meta.notasA[y] : ""].filter(Boolean).join(" ");
+    return `<tr><td>${nomPerf[p]}</td><td class="mono">${y}</td><td>${P.meta.resFecha[y]}</td><td class="mono">${P.meta.adj[p + y] || 0}</td><td class="mono">${P.meta.des[p + y] || 0}</td><td style="white-space:normal">${esc(nota) || "—"}</td><td>${lnk(P.meta.boe[p + y], "https://www.boe.es/diario_boe/txt.php?id=" + P.meta.boe[p + y])}</td></tr>`;
+  })).join("");
+  const sel = (id, opts, val, todas) => `<select id="${id}" aria-label="${todas}"><option value="">${todas}</option>${opts.map(o => `<option value="${esc(o)}" ${o === val ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
+  const yCls = y => "y" + Math.min(2026, Math.max(2022, +y));
+  const msgDes = r => {
+    const ys = Object.keys(r.h).sort(), partes = [];
+    ys.forEach(y => r.h[y].forEach(p => partes.push(p === "D" ? `${convLbl(y)}: quedó sin cubrir` : `${convLbl(y)}: se adjudicó (${perTxt(p)})`)));
+    let t = partes.length ? `Cómo se ha ido cubriendo: ${partes.join("; ")}.` : "No consta en las convocatorias leídas.";
+    if (r.cur) t += ` Vuelve a ofertarse en la convocatoria 2026-27, que está abierta ahora (${r.cur.n} plaza${r.cur.n > 1 ? "s" : ""}).`;
+    else if (r.est === "desierta") t += " No figura en el Anexo I de 2026-27: lo previsible es que se vuelva a convocar en 2027-28. Mientras, el BOE permite cubrirla un curso en comisión de servicios o con una persona interina.";
+    else t += " Después se cubrió, así que su vuelta al concurso depende del fin de ese periodo (columna «Vuelve al concurso»).";
+    return t;
+  };
+  const chips = r => {
+    const out = [];
+    if (r.cur) out.push(`<span class="chipy cur" title="${esc(`Convocatoria 2026-27, abierta ahora: ${r.cur.n} plaza${r.cur.n > 1 ? "s" : ""}`)}">2026-27 · abierta${r.cur.n > 1 ? " ×" + r.cur.n : ""}</span>`);
+    let hayRojo = false;
+    Object.keys(r.h).sort((a, b) => b - a).forEach(y => r.h[y].forEach(p => {
+      if (p === "D") { hayRojo = true; out.push(`<span class="chipy d" title="${esc(`Convocatoria ${convLbl(y)}: la plaza quedó desierta`)}">${convLbl(y)} · desierta</span>`); }
+      else out.push(`<span class="chipy ${yCls(y)}" title="${esc(`Convocatoria ${convLbl(y)}: adjudicada, ${perTxt(p)}`)}">${convLbl(y)} · ${p.replace("f", "f ")}</span>`);
+    }));
+    if (hayRojo) out.push(`<details class="qm"><summary class="qc" role="button" aria-label="Cómo se ha cubierto esta plaza y cuándo se prevé que vuelva a convocarse">?</summary><div class="qmsg">${esc(msgDes(r))}</div></details>`);
+    return out.join("") || '<span class="muted small">Sin historial</span>';
+  };
+  const cubierta = r => r.ya ? `${lnk("BOE " + P.meta.resFecha[r.ya], "https://www.boe.es/diario_boe/txt.php?id=" + P.meta.boe[r.p + r.ya])}<br><span class="small muted">incorporación ${ymTxt(r.ini)}</span>` : `<span class="muted">Sin adjudicar en los concursos recogidos</span>`;
+  const vuelve = r => r.cur ? `Conv. 2026-27 <span class="pill ok">abierta ahora</span>`
+    : r.est === "vigente" ? (r.rmin || []).map(c => c === "2026-27" ? `Conv. 2026-27 <span class="small muted">(previsto, pero no figura en el Anexo I: ¿prorrogado?)</span>` : `Conv. ${esc(c)}`).join("<br>")
+    : r.est === "desierta" ? `<span class="small">Quedó sin cubrir: se prevé convocarla en 2027-28</span>` : `<span class="small muted">Periodo terminado; sin dato posterior (¿prorrogado?)</span>`;
+  const shown = list.slice(0, puF.n);
+  $("#app").innerHTML = `
+  <section class="stack"><div><span class="eyebrow">Estadísticas</span><h1>Puestos y plazas en el exterior</h1>
+    <p class="muted" style="margin-top:6px;max-width:64ch">Qué puestos han existido en los concursos de méritos recientes, cuándo se cubrió cada uno y cuándo es previsible que vuelva a salir. Salen de los anexos de las resoluciones del BOE; las fechas de vuelta son una estimación, no un dato oficial.</p></div>
+    <div class="row">${secSeg}${perfilSeg()}</div></section>
+  <section class="stats">
+    <div class="stat"><b>${all.length}</b><span class="small muted">puestos distintos (institución + especialidad)</span></div>
+    <div class="stat"><b>${nInst}</b><span class="small muted">instituciones y asesorías</span></div>
+    <div class="stat"><b>${nPais}</b><span class="small muted">países</span></div>
+    <div class="stat"><b>${vigentes}</b><span class="small muted">con periodo vigente tras diciembre de 2026</span></div>
+    <div class="stat"><b>${curPl}</b><span class="small muted">plazas en la convocatoria abierta 2026-27</span></div>
+  </section>
+  <section class="panel stack"><h2>Cuándo vuelven al concurso</h2>
+    ${calend || '<p class="muted">Sin datos.</p>'}
+    <p class="small muted">Cuenta los puestos adjudicados cuyo periodo termina en cada fecha. Si el titular no prorroga, el puesto sale en la convocatoria que se publica en octubre-noviembre del año anterior a su fin (por ejemplo, un periodo hasta agosto de 2028 sale en la 2027-28). La permanencia máxima no figura en las bases (remiten a la Orden ECD/531/2003); si se asume la habitual de ${P.meta.max.D} cursos para docentes, ${P.meta.max.E} en Escuelas Europeas y ${P.meta.max.A} para asesorías, la vuelta es más tarde: la tabla de abajo muestra ambas fechas. La convocatoria 2026-27 es la oficial (Anexo I); las siguientes son estimaciones. Cada fila del BOE repetida se cuenta una vez, por lo que las cifras son un mínimo.</p></section>
+  <section class="panel stack"><h2>Listado de puestos${puF.pais && puF.desde === "oficinas" ? ` · ${esc(puF.pais)}` : ""}</h2>${puF.desde === "oficinas" ? `<div><button class="btn" id="pu-volver">← Volver a Oficinas</button></div>` : ""}
+    <div class="grid2">
+      <div class="field"><label for="pn">Nivel educativo</label><select id="pn" aria-label="Nivel educativo"><option value="">Todos los niveles</option>${nivs.map(k => `<option value="${k}" ${puF.niv === k ? "selected" : ""}>${NIV_LBL[k]}</option>`).join("")}</select></div>
+      <div class="field"><label for="ps">Especialidad</label><select id="ps" aria-label="Especialidad" ${puF.niv ? "" : "disabled"}><option value="">${puF.niv ? "Todas las especialidades" : "Elige antes un nivel"}</option>${espOpts.map(o => `<option value="${esc(o)}" ${o === puF.esp ? "selected" : ""}>${esc(o)} (${espCnt[o]})</option>`).join("")}</select></div>
+      <div class="field srch"><label for="pq">Buscar</label><input id="pq" type="search" value="${esc(puF.q)}" placeholder="País, ciudad, centro o especialidad"></div>
+      <div class="field"><label for="pp">País</label>${sel("pp", paises, puF.pais, "Todos los países")}</div>
+      <div class="field"><label for="pt">Tipo</label>${sel("pt", tipos, puF.tipo, "Todos los tipos")}</div>
+      <div class="field"><label for="pe">Estado</label><select id="pe"><option value="">Todos</option>${[["cur", "En la convocatoria en curso (2026-27)"], ["vigente", "Periodo vigente"], ["desierta", "Quedó sin cubrir"], ["finalizado", "Periodo terminado"], ["nuevo", "Sin historial en los concursos leídos"]].map(([k, l]) => `<option value="${k}" ${puF.est === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+      <div class="field"><label for="pr">Vuelve en</label>${sel("pr", rmOpts, puF.rm, "Cualquier convocatoria")}</div>
+    </div>
+    <p class="small muted" aria-live="polite">${list.length} de ${all.length} puestos. ${puF.ord ? "Ordenado por " + ORD_TXT[puF.ord] + " (pulsa de nuevo la columna para quitar el orden)." : "Orden: primero los que vuelven antes."}</p>
+    <div class="pu-help" id="pu-help" role="note" ${puHelp ? "" : "hidden"}>
+      <b>Cómo leer la columna «Historial»</b>
+      <p>Cada etiqueta es una convocatoria en la que ese puesto salió. Las convocatorias se publican en otoño, se resuelven en mayo y las plazas se ocupan desde septiembre del segundo año (la «2025-26» se resolvió en mayo de 2026).</p>
+      <p><span class="sw" style="background:#15803d"></span><b>Verde</b>: sale en la convocatoria en curso (2026-27, Anexo I del BOE de 31/10/2026); «×2» son dos plazas iguales.<br>
+      <span class="sw" style="background:#b91c1c"></span><b>Rojo</b>: la plaza quedó desierta (sin adjudicar) en esa convocatoria. Junto a las etiquetas rojas hay un <span class="qc" style="width:16px;height:16px;font-size:.66rem">?</span> que explica cómo se ha ido cubriendo y cuándo se prevé que se vuelva a convocar.<br>
+      <span class="sw" style="background:#1e3a8a"></span><span class="sw" style="background:#2563eb"></span><span class="sw" style="background:#60a5fa"></span><span class="sw" style="background:#93c5fd"></span><span class="sw" style="background:#bfdbfe"></span><b>Azul</b>: convocatoria anterior en la que se adjudicó; cuanto más oscuro, más reciente.</p>
+      <p>Detrás de cada convocatoria azul va el periodo adjudicado: «26-28» es de septiembre de 2026 a agosto de 2028 y «f27-29», de febrero de 2027 a enero de 2029. Solo constan las convocatorias que he podido leer (docentes: 2021-22 parcial, 2023-24, 2024-25 y 2025-26; asesorías: de 2021-22 a 2025-26), así que un puesto sin etiqueta azul pudo cubrirse antes.</p>
+    </div>
+    <div class="tw"><table><thead><tr><th class="nm">${ordBtn("pos", "Posición")}</th><th>${ordBtn("inst", "Institución")}</th><th>${ordBtn("hist", "Historial")} <button class="qc" id="pu-helpbtn" aria-expanded="${puHelp}" aria-controls="pu-help" aria-label="Cómo leer la columna Historial">?</button></th><th>Se cubrió</th><th>Fin del periodo</th><th>Vuelve al concurso (si no prorroga)</th><th>Límite de permanencia</th></tr></thead>
+    <tbody>${shown.map(r => { const n = inst[r.p + r.i]; return `<tr>
+      <td class="nm"><b>${esc(pos(r))}</b><br><span class="small muted">${nomPerf[r.p]}</span></td>
+      <td style="white-space:normal;min-width:200px">${esc(n.n)}<br><span class="small muted">${n.loc && n.loc !== "—" ? esc(n.loc) + ", " : ""}${esc(n.pais)} · ${esc(n.t)}</span></td>
+      <td style="white-space:normal;min-width:150px">${chips(r)}</td>
+      <td style="white-space:normal">${cubierta(r)}</td>
+      <td>${r.fin ? r.fin.map(ymTxt).join("<br>") : "—"}</td>
+      <td style="white-space:normal">${vuelve(r)}</td>
+      <td>${r.rmax ? "Conv. " + esc(r.rmax) : "—"}</td></tr>`; }).join("") || `<tr><td colspan="7" class="muted">Ningún puesto coincide con los filtros.</td></tr>`}</tbody></table></div>
+    ${list.length > puF.n ? `<div class="row"><button class="btn" id="pu-more">Ver más (${list.length - puF.n} restantes)</button></div>` : ""}
+    <p class="small muted">Historial: año de la resolución y periodo (26-28 = de sept. 2026 a ago. 2028; «f» = desde febrero; en rojo, sin cubrir). «Puesto» agrupa las plazas de una misma institución y especialidad; el BOE numera las vacantes de nuevo en cada convocatoria, así que no se puede seguir una plaza concreta, solo su institución y especialidad.</p></section>
+  ${perf.includes("D") ? `<section class="panel stack"><h2>Plazas de la convocatoria abierta 2026-27 (personal docente)</h2>
+    <p class="small muted">Anexo I del BOE de 31/10/2026: ${P.meta.totOferta.S} plazas de Secundaria y EOI y ${P.meta.totOferta.M} de Maestros. Se ha leído el anexo completo (111 puestos del BOE) y los códigos de especialidad se han traducido con el Anexo VI de la convocatoria.</p>${ofHtml}</section>` : ""}
+  ${perf.includes("A") ? `<section class="panel stack"><h2>Convocatoria abierta 2026-27 (asesorías técnicas)</h2><p class="small muted">Anexo I del BOE de 31/10/2026: ${P.meta.totOfertaA} plazas. Los códigos de especialidad vienen del Anexo VI.</p>${ofPaisHtmlA(P.ofertaA)}</section>` : ""}
+  <section class="panel stack"><h2>Qué años cubre este análisis</h2>
+    <div class="tw"><table><thead><tr><th>Perfil</th><th>Resolución</th><th>Publicada en el BOE</th><th>Adjudicadas</th><th>Desiertas</th><th>Observaciones</th><th>Fuente</th></tr></thead><tbody>${cobRows}</tbody></table></div>
+    <p class="note">Faltan datos: el anexo de docentes de 2023 y la parte principal del de 2022 no se pudieron leer, y las resoluciones de 2021 y anteriores todavía no están recogidas (la de asesorías de 2021 no incluye la tabla en el texto del BOE). Por eso el historial llega hasta 2022 en asesorías y de forma parcial en docentes. Los datos se han leído de forma automática del texto del BOE: si ves un error, el BOE manda.</p></section>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-stsec]"); if (b) { stSec = b.dataset.stsec; vEstadisticas(); window.scrollTo(0, 0); return; }
+  if (e.target.id === "pu-more") { puF.n += 80; vEstadisticas(); }
+  const ob = e.target.closest("[data-ord]"); if (ob) { puF.ord = puF.ord === ob.dataset.ord ? "" : ob.dataset.ord; puF.n = 60; vEstadisticas(); const f = document.querySelector(`[data-ord="${ob.dataset.ord}"]`); if (f) f.focus(); return; }
+  const gp = e.target.closest("[data-gopais]"); if (gp) { e.preventDefault(); const pa = gp.dataset.gopais; puF = { q: "", pais: pa, tipo: "", est: "", rm: "", niv: "", esp: "", ord: "", desde: "oficinas", n: 60 };
+    if (PUESTOS && !PUESTOS.rows.some(r => (S.perfil === "ambos" || r.p === (S.perfil === "docentes" ? "D" : "A")) && PUESTOS.inst.find(x => x.p === r.p && x.i === r.i).pais === pa)) { S.perfil = "ambos"; save(); }
+    stSec = "puestos"; go("estadisticas"); return; }
+  if (e.target.id === "pu-volver") { puF.desde = ""; go("oficinas"); return; }
+  const hb = e.target.closest("#pu-helpbtn"); if (hb) { puHelp = !puHelp; const pn = $("#pu-help"); pn.hidden = !puHelp; hb.setAttribute("aria-expanded", puHelp); if (puHelp) pn.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+});
+document.addEventListener("change", e => {
+  const m = { pp: "pais", pt: "tipo", pe: "est", pr: "rm", pn: "niv", ps: "esp" }[e.target.id];
+  if (m) { puF[m] = e.target.value; if (m === "niv") puF.esp = ""; puF.n = 60; vEstadisticas(); const f = $("#" + e.target.id); if (f) f.focus(); }
+});
+document.addEventListener("input", e => { if (e.target.id === "pq") { puF.q = e.target.value; puF.n = 60; const pos = e.target.selectionStart; vEstadisticas(); const i = $("#pq"); i.focus(); i.setSelectionRange(pos, pos); } });
+
+/* ---------- normativa ---------- */
+const DB = { db: null };
+function dbOpen() {
+  return new Promise((ok, no) => {
+    try {
+      const r = indexedDB.open("simulacros-docs", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("docs", { keyPath: "id", autoIncrement: true });
+      r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+    } catch (e) { no(e); }
+  });
+}
+async function dbAll() { const db = await dbOpen(); return new Promise((ok, no) => { const q = db.transaction("docs").objectStore("docs").getAll(); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); }
+async function dbPut(rec) { const db = await dbOpen(); return new Promise((ok, no) => { const t = db.transaction("docs", "readwrite"); t.objectStore("docs").add(rec); t.oncomplete = ok; t.onerror = () => no(t.error); }); }
+async function dbDel(id) { const db = await dbOpen(); return new Promise((ok, no) => { const t = db.transaction("docs", "readwrite"); t.objectStore("docs").delete(id); t.oncomplete = ok; t.onerror = () => no(t.error); }); }
+
+function vNormativa() {
+  if (!INFO) { $("#app").innerHTML = noData(); return; }
+  const pf = S.perfil, key = pf === "docentes" ? "docentes" : pf === "asesores" ? "asesores" : "general", letra = pf === "docentes" ? "D" : pf === "asesores" ? "A" : "";
+  const nomPf = pf === "docentes" ? "docentes" : pf === "asesores" ? "asesores técnicos" : "ambos perfiles";
+  const cnt = {}; (STATS?.perfiles[key].normas || []).forEach(n => cnt[n.n] = n.t);
+  const cntD = {}, cntA = {}; (STATS?.perfiles.docentes.normas || []).forEach(n => cntD[n.n] = n.t); (STATS?.perfiles.asesores.normas || []).forEach(n => cntA[n.n] = n.t);
+  const q = normQ.trim().toLowerCase();
+  const aplica = n => !letra || (n.ap || "DA").includes(letra);
+  const items = INFO.normativa.filter(n => aplica(n) && (!q || n.t.toLowerCase().includes(q)));
+  const groups = [...new Set(INFO.normativa.map(n => n.g))];
+  const conocidas = new Set(INFO.normativa.map(n => n.k).filter(Boolean));
+  const extra = Object.entries(cnt).filter(([k]) => !conocidas.has(k) && (!q || k.toLowerCase().includes(q))).sort((a, b) => b[1] - a[1]);
+  const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const apTag = n => { const ap = n.ap || "DA"; return `<span class="tag">${ap === "DA" ? "Docentes y asesores" : ap === "D" ? "Solo docentes" : "Solo asesores"}</span>`; };
+  const nota = n => { const t = !letra ? [n.nd && `Docentes: ${n.nd}`, n.na && `Asesores: ${n.na}`].filter(Boolean) : [letra === "D" ? n.nd : n.na].filter(Boolean); if (n.x) t.unshift(n.x); return t.length ? `<br><span class="small muted">${t.map(esc).join("<br>")}</span>` : ""; };
+  const veces = (n, c) => c[n.k] ? `<span class="tag norma">Preguntada ${c[n.k]} ${c[n.k] === 1 ? "vez" : "veces"}</span>` : "";
+  const veces2 = n => letra ? veces(n, cnt) : (cntD[n.k] || cntA[n.k] ? `<span class="tag norma">Docentes ${cntD[n.k] || 0} · Asesores ${cntA[n.k] || 0}</span>` : "");
+  $("#app").innerHTML = `
+  <section class="stack"><div><span class="eyebrow">Normativa</span><h1>Normativa del procedimiento</h1>
+    <p class="muted" style="margin-top:6px;max-width:62ch">Las normas que citan las convocatorias o aparecen en los exámenes, con enlace al texto oficial. «Preguntada» indica cuántas preguntas del banco se refieren a ella, para el perfil elegido.</p></div>
+    <div class="row">${perfilSeg()}</div>
+    <div class="field srch"><label for="nq">Buscar</label><input id="nq" type="search" value="${esc(normQ)}" placeholder="Por ejemplo: 1027/1993, Escuelas Europeas…"></div></section>
+  ${top.length && !q ? `<section class="panel"><h2 style="margin-bottom:6px">Más preguntadas a ${esc(nomPf)}</h2><div class="row small">${top.map(([k, n]) => `<span class="tag norma">${esc(k)} · ${n}</span>`).join("")}</div></section>` : ""}
+  ${groups.map(g => { const it = items.filter(n => n.g === g); return it.length ? `<section class="panel"><h2 style="margin-bottom:6px">${esc(g)}</h2>${it.map(n => `
+    <div class="ent"><span>${esc(n.t)}${nota(n)}</span>
+      <span class="row small">${apTag(n)}${veces2(n)}
+      ${n.u ? (n.u === "https://www.boe.es/buscar/" ? lnk("Buscar en el BOE", buscaBoe(n.t.split(",").slice(0, 2).join(","))) : lnk("Texto oficial (BOE)", n.u)) : ""}${n.pdf ? lnk("PDF guardado en la web", n.pdf) : ""}</span></div>`).join("")}</section>` : ""; }).join("")}
+  ${extra.length ? `<section class="panel"><h2 style="margin-bottom:6px">Otras normas preguntadas a ${esc(nomPf)}</h2>
+    <p class="small muted" style="margin-bottom:6px">Aparecen en los exámenes del banco, pero todavía no tienen ficha con título completo en esta lista.</p>
+    ${extra.map(([k, n]) => `<div class="ent"><span>${esc(k)}</span><span class="row small"><span class="tag norma">Preguntada ${n} ${n === 1 ? "vez" : "veces"}</span>${lnk("Buscar en el BOE", buscaBoe(k))}</span></div>`).join("")}</section>` : ""}
+  ${items.length || extra.length ? "" : `<section class="panel"><p class="muted">Ninguna norma coincide con la búsqueda.</p></section>`}
+  <section class="panel stack"><h2>Mis documentos en este dispositivo</h2>
+    <p class="small muted">Sube aquí PDF o archivos propios (apuntes, textos consolidados, instrucciones). Se guardan solo en este navegador y no se sincronizan con otros dispositivos. Para que un documento esté disponible en todos, ponlo en la carpeta <span class="mono">normativa/</span> del repositorio y añade su ruta en <span class="mono">info.json</span>.</p>
+    <div class="row"><input id="up" type="file" multiple style="max-width:340px" aria-label="Elegir archivos"><span class="small muted" id="up-msg"></span></div>
+    <div id="mydocs"><p class="small muted">Cargando…</p></div></section>
+  <section class="panel stack"><h2>Fuentes oficiales</h2><ul class="clean">${INFO.fuentes.map(([t, u]) => `<li>${lnk(t, u)}</li>`).join("")}</ul>
+    <p class="small muted">Los enlaces a la legislación siguen el formato estándar del BOE. Si alguno no abre, búscalo por su nombre en el BOE y pásame la dirección correcta.</p></section>`;
+  renderDocs();
+}
+async function renderDocs() {
+  const box = $("#mydocs"); if (!box) return;
+  try {
+    const all = await dbAll();
+    box.innerHTML = all.length ? all.map(d => `<div class="ent"><span>${esc(d.name)} <span class="small muted">(${(d.size / 1024 / 1024 >= 1 ? (d.size / 1024 / 1024).toFixed(1) + " MB" : Math.max(1, Math.round(d.size / 1024)) + " KB")})</span></span><span class="row small"><button class="btn" data-open="${d.id}" style="padding:4px 10px">Abrir</button><button class="btn danger" data-deldoc="${d.id}" style="padding:4px 10px">Eliminar</button></span></div>`).join("") : `<p class="small muted">Todavía no has añadido documentos.</p>`;
+  } catch (e) { box.innerHTML = `<p class="small muted">Este navegador no permite guardar documentos aquí.</p>`; }
+}
+document.addEventListener("input", e => { if (e.target.id === "nq") { normQ = e.target.value; const pos = e.target.selectionStart; vNormativa(); const i = $("#nq"); i.focus(); i.setSelectionRange(pos, pos); } });
+document.addEventListener("change", async e => {
+  if (e.target.id !== "up") return;
+  const m = $("#up-msg"); let n = 0;
+  try { for (const f of e.target.files) { await dbPut({ name: f.name, type: f.type, size: f.size, blob: f }); n++; } m.textContent = `${n} añadido(s).`; } catch (x) { m.textContent = "No se pudo guardar (¿modo privado o poco espacio?)."; }
+  renderDocs();
+});
+document.addEventListener("click", async e => {
+  const o = e.target.closest("[data-open]"), d = e.target.closest("[data-deldoc]");
+  if (o) { const all = await dbAll(); const r = all.find(x => x.id === +o.dataset.open); if (r) window.open(URL.createObjectURL(r.blob), "_blank"); }
+  if (d) { await dbDel(+d.dataset.deldoc); renderDocs(); }
+});
+
+init();
+</script>
