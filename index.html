@@ -1,4 +1,3 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -280,7 +279,7 @@ async function init() {
 }
 
 /* ---------- navegación ---------- */
-const TABS = [["inicio", "Inicio"], ["simulacro", "Simulacro"], ["practica", "Práctica"], ["falladas", "Falladas"], ["progreso", "Progreso"], ["convocatorias", "Convocatorias"], ["oficinas", "Oficinas"], ["estadisticas", "Estadísticas"], ["normativa", "Normativa"]];
+const TABS = [["inicio", "Inicio"], ["simulacro", "Simulacro"], ["practica", "Práctica"], ["falladas", "Falladas"], ["progreso", "Progreso"], ["convocatorias", "Convocatorias"], ["oficinas", "Oficinas"], ["estadisticas", "Estadísticas"], ["normativa", "Normativa"], ["ranking", "Ranking de normas"]];
 function renderTabs() {
   $("#tabs").innerHTML = TABS.map(([k, l]) => `<button data-go="${k}" ${view === k || (run && k === run.tab) ? 'aria-current="page"' : ""}>${l}${k === "falladas" ? ` <span class="mono small muted">${failedIds().length}</span>` : ""}</button>`).join("");
 }
@@ -300,7 +299,7 @@ function confirmLeave() {
 function go(v) {
   view = v; run = run && run.done ? null : run; stopTimer(); leaveAsked = false;
   renderTabs();
-  ({ inicio: vInicio, simulacro: vSimulacro, practica: vPractica, falladas: vFalladas, progreso: vProgreso, convocatorias: vConvocatorias, oficinas: vOficinas, acceso: vAcceso, estadisticas: vEstadisticas, normativa: vNormativa }[v])();
+  ({ inicio: vInicio, simulacro: vSimulacro, practica: vPractica, falladas: vFalladas, progreso: vProgreso, convocatorias: vConvocatorias, oficinas: vOficinas, acceso: vAcceso, estadisticas: vEstadisticas, normativa: vNormativa, ranking: vRanking }[v])();
   window.scrollTo(0, 0);
 }
 
@@ -753,6 +752,7 @@ document.addEventListener("click", async e => {
 
 /* ---------- utilidades de las secciones informativas ---------- */
 const pc = (x, d = 1) => (x * 100).toFixed(d).replace(".", ",") + " %";
+const buscaBoe = q => "https://www.google.com/search?q=" + encodeURIComponent("site:boe.es " + q);
 const lnk = (t, u) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`;
 const noData = () => `<section class="panel"><p class="muted">No se han podido cargar los datos de esta sección (stats.json / info.json). Recarga la página.</p></section>`;
 let convPerfil = null, convTab = "resumen", stView = "pct", stAll = false, normQ = "";
@@ -1135,6 +1135,50 @@ document.addEventListener("change", e => {
 });
 document.addEventListener("input", e => { if (e.target.id === "pq") { puF.q = e.target.value; puF.n = 60; const pos = e.target.selectionStart; vEstadisticas(); const i = $("#pq"); i.focus(); i.setSelectionRange(pos, pos); } });
 
+
+/* ---------- ranking de normativa ---------- */
+const RK_MIN = 3;
+function pieSvg(parts, total) {
+  const R = 100, C = 110; let a0 = -Math.PI / 2, out = "";
+  parts.forEach(p => {
+    const fr = p.n / total, a1 = a0 + fr * 2 * Math.PI;
+    if (fr >= 0.9999) out += `<circle cx="${C}" cy="${C}" r="${R}" fill="${p.c}"><title>${esc(p.k)}: ${p.n}</title></circle>`;
+    else { const x0 = C + R * Math.cos(a0), y0 = C + R * Math.sin(a0), x1 = C + R * Math.cos(a1), y1 = C + R * Math.sin(a1);
+      out += `<path d="M${C},${C} L${x0.toFixed(2)},${y0.toFixed(2)} A${R},${R} 0 ${fr > 0.5 ? 1 : 0} 1 ${x1.toFixed(2)},${y1.toFixed(2)} Z" fill="${p.c}" stroke="#fff" stroke-width="1.5"><title>${esc(p.k)}: ${p.n} (${(fr * 100).toFixed(1)} %)</title></path>`; }
+    a0 = a1;
+  });
+  return `<svg viewBox="0 0 220 220" role="img" aria-label="Gráfico circular: reparto de las preguntas por norma" style="width:100%;max-width:300px;height:auto">${out}<circle cx="${C}" cy="${C}" r="48" fill="var(--surface)"/><text x="${C}" y="${C - 2}" text-anchor="middle" font-size="22" font-weight="700" fill="currentColor">${total}</text><text x="${C}" y="${C + 16}" text-anchor="middle" font-size="10" fill="currentColor" opacity=".7">preguntas</text></svg>`;
+}
+function vRanking() {
+  if (!INFO || !STATS) { $("#app").innerHTML = noData(); return; }
+  const porK = {}; INFO.normativa.forEach(n => { if (n.k && !porK[n.k]) porK[n.k] = n; });
+  const enlaces = (k, n) => { const e = porK[k]; const l = [];
+    if (e && e.u) l.push(e.u === "https://www.boe.es/buscar/" ? lnk("Buscar en el BOE", buscaBoe(k)) : lnk("Texto oficial (BOE)", e.u));
+    else l.push(lnk("Buscar en el BOE", buscaBoe(k)));
+    if (e && e.pdf) l.push(lnk("PDF guardado en la web", e.pdf));
+    return l.join(""); };
+  const bloque = (pk, nombre) => {
+    const todas = STATS.perfiles[pk].normas.slice().sort((a, b) => b.t - a.t);
+    const total = todas.reduce((s, n) => s + n.t, 0);
+    const top = todas.filter(n => n.t >= RK_MIN), resto = todas.filter(n => n.t < RK_MIN);
+    const sumTop = top.reduce((s, n) => s + n.t, 0), sumResto = total - sumTop;
+    const col = i => `hsl(${(i * 137.5) % 360} 55% 38%)`;
+    const parts = top.map((n, i) => ({ k: n.n, n: n.t, c: col(i) }));
+    if (sumResto) parts.push({ k: `Otras normas (menos de ${RK_MIN} preguntas)`, n: sumResto, c: "#8a8f98" });
+    let pos = 0, prev = null;
+    const filas = top.map((n, i) => { if (n.t !== prev) pos = i + 1; prev = n.t; const e = porK[n.n];
+      return `<div class="ent" style="align-items:flex-start"><span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${parts[i].c};margin-right:8px;vertical-align:-1px"></span><b>${pos}.º</b> ${esc(n.n)}${e ? `<br><span class="small muted">${esc(e.t)}</span>` : ""}</span>
+        <span class="row small"><span class="tag norma">${n.t} preguntas · ${(n.t * 100 / total).toFixed(1)} %</span>${enlaces(n.n, n)}</span></div>`; }).join("");
+    return `<section class="panel stack"><h2>${esc(nombre)}</h2>
+      <p class="small muted">${total} preguntas del banco citan alguna norma. Las ${top.length} normas con ${RK_MIN} o más preguntas suman ${sumTop} (${(sumTop * 100 / total).toFixed(0)} %). Hay ${resto.length} normas más con menos de ${RK_MIN} preguntas${sumResto ? `, que suman ${sumResto}` : ""}.</p>
+      <div class="row" style="align-items:flex-start;gap:20px;flex-wrap:wrap"><div style="flex:0 1 300px;min-width:220px">${pieSvg(parts, total)}</div>
+        <div style="flex:1 1 320px;min-width:260px">${filas}</div></div></section>`;
+  };
+  $("#app").innerHTML = `<section class="stack"><div><span class="eyebrow">Ranking</span><h1>Normativa más preguntada, de más a menos</h1>
+    <p class="muted" style="margin-top:6px;max-width:62ch">Desde la norma con más preguntas hasta las que se han preguntado ${RK_MIN} veces, por perfil. El color de cada punto es el de su porción en el gráfico. Pasa el cursor por una porción para ver su norma.</p></div></section>
+    ${bloque("docentes", "Docentes")}${bloque("asesores", "Asesores técnicos")}`;
+}
+
 /* ---------- normativa ---------- */
 const DB = { db: null };
 function dbOpen() {
@@ -1176,10 +1220,10 @@ function vNormativa() {
   ${groups.map(g => { const it = items.filter(n => n.g === g); return it.length ? `<section class="panel"><h2 style="margin-bottom:6px">${esc(g)}</h2>${it.map(n => `
     <div class="ent"><span>${esc(n.t)}${nota(n)}</span>
       <span class="row small">${apTag(n)}${veces2(n)}
-      ${n.u ? lnk(n.u === "https://www.boe.es/buscar/" ? "Buscar en el BOE" : "Texto oficial (BOE)", n.u) : ""}${n.pdf ? lnk("PDF guardado en la web", n.pdf) : ""}</span></div>`).join("")}</section>` : ""; }).join("")}
+      ${n.u ? (n.u === "https://www.boe.es/buscar/" ? lnk("Buscar en el BOE", buscaBoe(n.t.split(",").slice(0, 2).join(","))) : lnk("Texto oficial (BOE)", n.u)) : ""}${n.pdf ? lnk("PDF guardado en la web", n.pdf) : ""}</span></div>`).join("")}</section>` : ""; }).join("")}
   ${extra.length ? `<section class="panel"><h2 style="margin-bottom:6px">Otras normas preguntadas a ${esc(nomPf)}</h2>
     <p class="small muted" style="margin-bottom:6px">Aparecen en los exámenes del banco, pero todavía no tienen ficha con título completo en esta lista.</p>
-    ${extra.map(([k, n]) => `<div class="ent"><span>${esc(k)}</span><span class="row small"><span class="tag norma">Preguntada ${n} ${n === 1 ? "vez" : "veces"}</span>${lnk("Buscar en el BOE", "https://www.boe.es/buscar/")}</span></div>`).join("")}</section>` : ""}
+    ${extra.map(([k, n]) => `<div class="ent"><span>${esc(k)}</span><span class="row small"><span class="tag norma">Preguntada ${n} ${n === 1 ? "vez" : "veces"}</span>${lnk("Buscar en el BOE", buscaBoe(k))}</span></div>`).join("")}</section>` : ""}
   ${items.length || extra.length ? "" : `<section class="panel"><p class="muted">Ninguna norma coincide con la búsqueda.</p></section>`}
   <section class="panel stack"><h2>Mis documentos en este dispositivo</h2>
     <p class="small muted">Sube aquí PDF o archivos propios (apuntes, textos consolidados, instrucciones). Se guardan solo en este navegador y no se sincronizan con otros dispositivos. Para que un documento esté disponible en todos, ponlo en la carpeta <span class="mono">normativa/</span> del repositorio y añade su ruta en <span class="mono">info.json</span>.</p>
@@ -1211,5 +1255,3 @@ document.addEventListener("click", async e => {
 
 init();
 </script>
-
-</body></html>
